@@ -1,0 +1,56 @@
+{
+  "assetMeta": {
+    "caches": {
+      "animation-import": {
+        "cacheBytes": 907,
+        "cacheWriteStamp": 134402250661715222,
+        "path": "AssetCache/AnimationImportCache/799b0e61f9e1c319285d2fb0a3aeb9b0.animcache",
+        "sourceBytes": 12341,
+        "sourceWriteStamp": 134327988957260688,
+        "validationDependencies": [
+          {
+            "bytes": 52264,
+            "exists": true,
+            "path": "Asset/Model/Demo/Dome.bin",
+            "writeStamp": 134327988957198922
+          }
+        ],
+        "validationToken": "09dd5e855a54312d",
+        "version": 1
+      },
+      "model-cpu": {
+        "cacheBytes": 150209,
+        "cacheWriteStamp": 134402250661780606,
+        "path": "AssetCache/ModelCpuCache/799b0e61f9e1c319285d2fb0a3aeb9b0.modelcpu",
+        "sourceBytes": 12341,
+        "sourceWriteStamp": 134327988957260688,
+        "validationDependencies": [
+          {
+            "bytes": 52264,
+            "exists": true,
+            "path": "Asset/Model/Demo/Dome.bin",
+            "writeStamp": 134327988957198922
+          }
+        ],
+        "validationToken": "09dd5e855a54312d",
+        "version": 3
+      }
+    },
+    "dependencies": [
+      {
+        "bytes": 52264,
+        "exists": true,
+        "path": "Asset/Model/Demo/Dome.bin",
+        "writeStamp": 134327988957198922
+      }
+    ],
+    "format": "Project1 Asset Meta",
+    "guid": "799b0e61f9e1c319285d2fb0a3aeb9b0",
+    "source": "Asset/Model/Demo/Dome.gltf",
+    "sourceBytes": 12341,
+    "sourceExists": true,
+    "sourceWriteStamp": 134327988957260688,
+    "type": "model",
+    "version": 1
+  }
+}

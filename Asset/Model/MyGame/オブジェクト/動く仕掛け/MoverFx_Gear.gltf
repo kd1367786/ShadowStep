@@ -1,0 +1,255 @@
+{
+ "asset": {
+  "version": "2.0",
+  "generator": "make_mover_motive_meshes.py"
+ },
+ "scene": 0,
+ "scenes": [
+  {
+   "nodes": [
+    0
+   ]
+  }
+ ],
+ "nodes": [
+  {
+   "name": "MoverFx_Gear",
+   "mesh": 0
+  }
+ ],
+ "meshes": [
+  {
+   "name": "MoverFx_Gear",
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 0,
+      "NORMAL": 1
+     },
+     "indices": 2,
+     "material": 0
+    },
+    {
+     "attributes": {
+      "POSITION": 3,
+      "NORMAL": 4
+     },
+     "indices": 5,
+     "material": 1
+    },
+    {
+     "attributes": {
+      "POSITION": 6,
+      "NORMAL": 7
+     },
+     "indices": 8,
+     "material": 2
+    }
+   ]
+  }
+ ],
+ "materials": [
+  {
+   "name": "MF_Bronze",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.66,
+     0.43,
+     0.18,
+     1.0
+    ],
+    "metallicFactor": 0.8,
+    "roughnessFactor": 0.35
+   },
+   "emissiveFactor": [
+    0.12,
+    0.065,
+    0.015
+   ]
+  },
+  {
+   "name": "MF_GearGlow",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     1.0,
+     0.74,
+     0.28,
+     1.0
+    ],
+    "metallicFactor": 0.2,
+    "roughnessFactor": 0.3
+   },
+   "emissiveFactor": [
+    1.6,
+    0.95,
+    0.25
+   ]
+  },
+  {
+   "name": "MF_Steel",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.42,
+     0.44,
+     0.48,
+     1.0
+    ],
+    "metallicFactor": 0.9,
+    "roughnessFactor": 0.32
+   },
+   "emissiveFactor": [
+    0.03,
+    0.03,
+    0.035
+   ]
+  }
+ ],
+ "buffers": [
+  {
+   "uri": "MoverFx_Gear.bin",
+   "byteLength": 183120
+  }
+ ],
+ "bufferViews": [
+  {
+   "buffer": 0,
+   "byteOffset": 0,
+   "byteLength": 44064,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 44064,
+   "byteLength": 44064,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 88128,
+   "byteLength": 14688,
+   "target": 34963
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 102816,
+   "byteLength": 9648,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 112464,
+   "byteLength": 9648,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 122112,
+   "byteLength": 3216,
+   "target": 34963
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 125328,
+   "byteLength": 24768,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 150096,
+   "byteLength": 24768,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 174864,
+   "byteLength": 8256,
+   "target": 34963
+  }
+ ],
+ "accessors": [
+  {
+   "bufferView": 0,
+   "componentType": 5126,
+   "count": 3672,
+   "type": "VEC3",
+   "min": [
+    -0.992599232688738,
+    -0.14,
+    -0.992599232688738
+   ],
+   "max": [
+    0.9925992326887378,
+    0.14,
+    0.992599232688738
+   ]
+  },
+  {
+   "bufferView": 1,
+   "componentType": 5126,
+   "count": 3672,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 2,
+   "componentType": 5125,
+   "count": 3672,
+   "type": "SCALAR"
+  },
+  {
+   "bufferView": 3,
+   "componentType": 5126,
+   "count": 804,
+   "type": "VEC3",
+   "min": [
+    -0.27,
+    -0.165,
+    -0.27
+   ],
+   "max": [
+    0.27,
+    0.165,
+    0.8288
+   ]
+  },
+  {
+   "bufferView": 4,
+   "componentType": 5126,
+   "count": 804,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 5,
+   "componentType": 5125,
+   "count": 804,
+   "type": "SCALAR"
+  },
+  {
+   "bufferView": 6,
+   "componentType": 5126,
+   "count": 2064,
+   "type": "VEC3",
+   "min": [
+    -0.1985448267190434,
+    -0.21,
+    -0.21944486372867092
+   ],
+   "max": [
+    0.19854482671904336,
+    0.21,
+    0.21944486372867092
+   ]
+  },
+  {
+   "bufferView": 7,
+   "componentType": 5126,
+   "count": 2064,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 8,
+   "componentType": 5125,
+   "count": 2064,
+   "type": "SCALAR"
+  }
+ ]
+}

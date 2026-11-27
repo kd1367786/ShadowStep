@@ -1,0 +1,25 @@
+{
+  "assetMeta": {
+    "caches": {
+      "dds-srgb": {
+        "cacheBytes": 87528,
+        "cacheWriteStamp": 134402250440821085,
+        "path": "AssetCache/TextureCache/2b3a55fdd5c6d323395329439064f08c_srgb.dds",
+        "sourceBytes": 4497,
+        "sourceWriteStamp": 134351609982520343,
+        "validationDependencies": [],
+        "validationToken": "c1d98fc613ff4faf",
+        "version": 2
+      }
+    },
+    "dependencies": [],
+    "format": "Project1 Asset Meta",
+    "guid": "2b3a55fdd5c6d323395329439064f08c",
+    "source": "Asset/Texture/UI/Settings/circle_glow.png",
+    "sourceBytes": 4497,
+    "sourceExists": true,
+    "sourceWriteStamp": 134351609982520343,
+    "type": "texture",
+    "version": 1
+  }
+}

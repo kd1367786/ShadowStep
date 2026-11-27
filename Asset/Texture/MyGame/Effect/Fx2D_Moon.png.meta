@@ -1,0 +1,25 @@
+{
+  "assetMeta": {
+    "caches": {
+      "dds-srgb": {
+        "cacheBytes": 87528,
+        "cacheWriteStamp": 134402250487095440,
+        "path": "AssetCache/TextureCache/c48db21f169ccf41f2041ff28855fd9c_srgb.dds",
+        "sourceBytes": 6996,
+        "sourceWriteStamp": 134395233339454796,
+        "validationDependencies": [],
+        "validationToken": "37d96710499b7c40",
+        "version": 2
+      }
+    },
+    "dependencies": [],
+    "format": "Project1 Asset Meta",
+    "guid": "c48db21f169ccf41f2041ff28855fd9c",
+    "source": "Asset/Texture/MyGame/Effect/Fx2D_Moon.png",
+    "sourceBytes": 6996,
+    "sourceExists": true,
+    "sourceWriteStamp": 134395233339454796,
+    "type": "texture",
+    "version": 1
+  }
+}

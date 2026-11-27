@@ -1,0 +1,173 @@
+{
+ "asset": {
+  "version": "2.0",
+  "generator": "make_space_rocks.py"
+ },
+ "scene": 0,
+ "scenes": [
+  {
+   "nodes": [
+    0
+   ]
+  }
+ ],
+ "nodes": [
+  {
+   "name": "Rock_4",
+   "mesh": 0
+  }
+ ],
+ "meshes": [
+  {
+   "name": "Rock_4",
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 0,
+      "NORMAL": 1
+     },
+     "indices": 2,
+     "material": 0
+    },
+    {
+     "attributes": {
+      "POSITION": 3,
+      "NORMAL": 4
+     },
+     "indices": 5,
+     "material": 1
+    }
+   ]
+  }
+ ],
+ "materials": [
+  {
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.17,
+     0.145,
+     0.19,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.92
+   },
+   "name": "SpaceRock_Rock"
+  },
+  {
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.085,
+     0.075,
+     0.11,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.95
+   },
+   "name": "SpaceRock_RockDark"
+  }
+ ],
+ "buffers": [
+  {
+   "uri": "Rock_4.bin",
+   "byteLength": 26880
+  }
+ ],
+ "bufferViews": [
+  {
+   "buffer": 0,
+   "byteOffset": 0,
+   "byteLength": 7704,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 7704,
+   "byteLength": 7704,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 15408,
+   "byteLength": 2568,
+   "target": 34963
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 17976,
+   "byteLength": 3816,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 21792,
+   "byteLength": 3816,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 25608,
+   "byteLength": 1272,
+   "target": 34963
+  }
+ ],
+ "accessors": [
+  {
+   "bufferView": 0,
+   "componentType": 5126,
+   "count": 642,
+   "type": "VEC3",
+   "min": [
+    -1.0997496615504185,
+    -0.5542302669717224,
+    -0.8001842031202909
+   ],
+   "max": [
+    0.7882079175218978,
+    0.6420341739524297,
+    0.9879179658900012
+   ]
+  },
+  {
+   "bufferView": 1,
+   "componentType": 5126,
+   "count": 642,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 2,
+   "componentType": 5125,
+   "count": 642,
+   "type": "SCALAR"
+  },
+  {
+   "bufferView": 3,
+   "componentType": 5126,
+   "count": 318,
+   "type": "VEC3",
+   "min": [
+    -1.0997496615504185,
+    -0.5542302669717224,
+    -0.8001842031202909
+   ],
+   "max": [
+    0.7882079175218978,
+    0.6420341739524297,
+    0.9879179658900012
+   ]
+  },
+  {
+   "bufferView": 4,
+   "componentType": 5126,
+   "count": 318,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 5,
+   "componentType": 5125,
+   "count": 318,
+   "type": "SCALAR"
+  }
+ ]
+}

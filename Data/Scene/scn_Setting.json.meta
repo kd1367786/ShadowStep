@@ -1,0 +1,76 @@
+{
+  "assetDependencyCount": 6,
+  "assetMeta": {
+    "caches": {
+      "scene-runtime": {
+        "cacheBytes": 5940,
+        "cacheWriteStamp": 134370135182786392,
+        "path": "Data/Scene/scn_Setting.scene.bin",
+        "sourceBytes": 19102,
+        "sourceWriteStamp": 134370131478596045,
+        "validationDependencies": [],
+        "validationToken": "d0d614b59c995288",
+        "version": 3
+      }
+    },
+    "dependencies": [
+      {
+        "bytes": 16444987,
+        "exists": true,
+        "path": "Asset/Environment/croud.hdr",
+        "writeStamp": 134226738217784722
+      },
+      {
+        "bytes": 16885830,
+        "exists": true,
+        "path": "Asset/Environment/qwantani_dusk_2_puresky_4k.hdr",
+        "writeStamp": 134226058798273196
+      },
+      {
+        "bytes": 12659983,
+        "exists": true,
+        "path": "Asset/Environment/test1.hdr",
+        "writeStamp": 134237284560974397
+      },
+      {
+        "bytes": 3873446,
+        "exists": true,
+        "path": "Asset/Environment/test_sunny1.hdr",
+        "writeStamp": 134230341529862180
+      },
+      {
+        "bytes": 17357866,
+        "exists": true,
+        "path": "Asset/Sound/BGM/setting/Peritune_Nocturnal_Bloom_loop.wav",
+        "writeStamp": 134370128609496239
+      },
+      {
+        "bytes": 183,
+        "exists": true,
+        "path": "Asset/Texture/MyGame/kenney_fantasy-ui-borders/PNG/Double/Border/panel-border-007.png",
+        "writeStamp": 134256302201859927
+      }
+    ],
+    "format": "Project1 Asset Meta",
+    "guid": "e510bc16490681480ac75414eae8ad3f",
+    "source": "Data/Scene/scn_Setting.json",
+    "sourceBytes": 19102,
+    "sourceExists": true,
+    "sourceWriteStamp": 134370131478596045,
+    "type": "scene",
+    "version": 1
+  },
+  "compiledBinary": "Data/Scene/scn_Setting.scene.bin",
+  "componentCount": 6,
+  "componentTypeCount": 5,
+  "entityCount": 2,
+  "format": "Project1 Scene Runtime Cache",
+  "note": "JSON is authoritative. Delete this file or .scene.bin at any time; it will be rebuilt automatically.",
+  "source": "Data/Scene/scn_Setting.json",
+  "sourceBytes": 19102,
+  "sourceHashFnv1a64": "9ed67dc3f36449c8",
+  "sourceWriteStamp": 134370131478596045,
+  "uniqueComponentPayloads": 6,
+  "validation": "fast=size+writeStamp; fallback=full FNV1a64 only when source timestamp changes",
+  "version": 3
+}

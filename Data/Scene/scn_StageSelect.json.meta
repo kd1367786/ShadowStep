@@ -1,0 +1,166 @@
+{
+  "assetDependencyCount": 21,
+  "assetMeta": {
+    "caches": {
+      "scene-runtime": {
+        "cacheBytes": 62257,
+        "cacheWriteStamp": 134369730830747991,
+        "path": "Data/Scene/scn_StageSelect.scene.bin",
+        "sourceBytes": 136617,
+        "sourceWriteStamp": 134369671170978352,
+        "validationDependencies": [],
+        "validationToken": "54f5ef0253841b10",
+        "version": 3
+      }
+    },
+    "dependencies": [
+      {
+        "bytes": 16444987,
+        "exists": true,
+        "path": "Asset/Environment/croud.hdr",
+        "writeStamp": 134226738217784722
+      },
+      {
+        "bytes": 16885830,
+        "exists": true,
+        "path": "Asset/Environment/qwantani_dusk_2_puresky_4k.hdr",
+        "writeStamp": 134226058798273196
+      },
+      {
+        "bytes": 12659983,
+        "exists": true,
+        "path": "Asset/Environment/test1.hdr",
+        "writeStamp": 134237284560974397
+      },
+      {
+        "bytes": 3873446,
+        "exists": true,
+        "path": "Asset/Environment/test_sunny1.hdr",
+        "writeStamp": 134230341529862180
+      },
+      {
+        "bytes": 4256744,
+        "exists": true,
+        "path": "Asset/Font/Kaisei_Opti/KaiseiOpti-Bold.ttf",
+        "writeStamp": 134259580198423794
+      },
+      {
+        "bytes": 12341,
+        "exists": true,
+        "path": "Asset/Model/Demo/Dome.gltf",
+        "writeStamp": 134327988957260688
+      },
+      {
+        "bytes": 3833,
+        "exists": true,
+        "path": "Asset/Model/MyGame/エフェクト/SpaceRocks/Rock_0.gltf",
+        "writeStamp": 134363848067831307
+      },
+      {
+        "bytes": 3820,
+        "exists": true,
+        "path": "Asset/Model/MyGame/エフェクト/SpaceRocks/Rock_1.gltf",
+        "writeStamp": 134363848067841324
+      },
+      {
+        "bytes": 3831,
+        "exists": true,
+        "path": "Asset/Model/MyGame/エフェクト/SpaceRocks/Rock_2.gltf",
+        "writeStamp": 134363848067861396
+      },
+      {
+        "bytes": 2648,
+        "exists": true,
+        "path": "Asset/Model/MyGame/エフェクト/SpaceRocks/Rock_3.gltf",
+        "writeStamp": 134363848067871384
+      },
+      {
+        "bytes": 2663,
+        "exists": true,
+        "path": "Asset/Model/MyGame/エフェクト/SpaceRocks/Rock_4.gltf",
+        "writeStamp": 134363848067891307
+      },
+      {
+        "bytes": 2649,
+        "exists": true,
+        "path": "Asset/Model/MyGame/エフェクト/SpaceRocks/Rock_5.gltf",
+        "writeStamp": 134363848067906445
+      },
+      {
+        "bytes": 4158087,
+        "exists": true,
+        "path": "Asset/Model/MyGame/環境/ダウンロードアセット/Village/2d/textures/T_ENV_TERRAIN_grass_01_BC.png",
+        "writeStamp": 134250224489196139
+      },
+      {
+        "bytes": 641267,
+        "exists": true,
+        "path": "Asset/Model/MyGame/環境/地形/Stage/stone.png",
+        "writeStamp": 134244063225250981
+      },
+      {
+        "bytes": 2818,
+        "exists": true,
+        "path": "Asset/Model/新規追加/Stage/2/Stage候補.gltf",
+        "writeStamp": 134363808237114304
+      },
+      {
+        "bytes": 1207494,
+        "exists": true,
+        "path": "Asset/Texture/MyGame/Stageview/Stage1-1.png",
+        "writeStamp": 134320924350498148
+      },
+      {
+        "bytes": 2603755,
+        "exists": true,
+        "path": "Asset/Texture/MyGame/Stageview/Stage1-2.png",
+        "writeStamp": 134320924840314963
+      },
+      {
+        "bytes": 1575288,
+        "exists": true,
+        "path": "Asset/Texture/MyGame/Stageview/Stage1-3.png",
+        "writeStamp": 134322452040632012
+      },
+      {
+        "bytes": 548594,
+        "exists": true,
+        "path": "Asset/Texture/MyGame/追加分/UI錠前.png",
+        "writeStamp": 134328011766312911
+      },
+      {
+        "bytes": 913,
+        "exists": true,
+        "path": "Asset/Texture/MyGame/追加分/ステージセレクト横棒.png",
+        "writeStamp": 134328014084575272
+      },
+      {
+        "bytes": 391938,
+        "exists": true,
+        "path": "Asset/Texture/MyGame/追加分/鎖.png",
+        "writeStamp": 134328015165157532
+      }
+    ],
+    "format": "Project1 Asset Meta",
+    "guid": "dc395e1e9644d4f3ef46887b27c97e7a",
+    "source": "Data/Scene/scn_StageSelect.json",
+    "sourceBytes": 136617,
+    "sourceExists": true,
+    "sourceWriteStamp": 134369671170978352,
+    "type": "scene",
+    "version": 1
+  },
+  "compiledBinary": "Data/Scene/scn_StageSelect.scene.bin",
+  "componentCount": 115,
+  "componentTypeCount": 10,
+  "entityCount": 56,
+  "format": "Project1 Scene Runtime Cache",
+  "note": "JSON is authoritative. Delete this file or .scene.bin at any time; it will be rebuilt automatically.",
+  "source": "Data/Scene/scn_StageSelect.json",
+  "sourceBytes": 136617,
+  "sourceHashFnv1a64": "cf29c718a5f03f44",
+  "sourceWriteStamp": 134369671170978352,
+  "uniqueComponentPayloads": 79,
+  "validation": "fast=size+writeStamp; fallback=full FNV1a64 only when source timestamp changes",
+  "version": 3
+}

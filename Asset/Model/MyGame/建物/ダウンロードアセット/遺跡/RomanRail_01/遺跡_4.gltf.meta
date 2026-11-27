@@ -1,0 +1,79 @@
+{
+  "assetMeta": {
+    "caches": {
+      "animation-import": {
+        "cacheBytes": 208,
+        "cacheWriteStamp": 134401427499826731,
+        "path": "AssetCache/AnimationImportCache/f75699432facc1c43dcf974e2ae3b4a4.animcache",
+        "sourceBytes": 2625,
+        "sourceWriteStamp": 134272723539703870,
+        "validationDependencies": [
+          {
+            "bytes": 8020,
+            "exists": true,
+            "path": "Asset/Model/MyGame/建物/ダウンロードアセット/遺跡/RomanRail_01/遺跡_4.bin",
+            "writeStamp": 134272723539683867
+          }
+        ],
+        "validationToken": "69ae49f94db1f183",
+        "version": 1
+      },
+      "model-cpu": {
+        "cacheBytes": 24849,
+        "cacheWriteStamp": 134401427499916786,
+        "path": "AssetCache/ModelCpuCache/f75699432facc1c43dcf974e2ae3b4a4.modelcpu",
+        "sourceBytes": 2625,
+        "sourceWriteStamp": 134272723539703870,
+        "validationDependencies": [
+          {
+            "bytes": 8020,
+            "exists": true,
+            "path": "Asset/Model/MyGame/建物/ダウンロードアセット/遺跡/RomanRail_01/遺跡_4.bin",
+            "writeStamp": 134272723539683867
+          }
+        ],
+        "validationToken": "69ae49f94db1f183",
+        "version": 3
+      },
+      "static-collider-skinned": {
+        "cacheBytes": 4552,
+        "cacheWriteStamp": 134402250862147586,
+        "path": "AssetCache/StaticColliderCache/e937fba0758f7f30.tricache",
+        "sourceBytes": 2625,
+        "sourceWriteStamp": 134272723539703870,
+        "validationDependencies": [
+          {
+            "bytes": 8020,
+            "exists": true,
+            "path": "Asset/Model/MyGame/建物/ダウンロードアセット/遺跡/RomanRail_01/遺跡_4.bin",
+            "writeStamp": 134272723539683867
+          }
+        ],
+        "validationToken": "69ae49f94db1f183",
+        "version": 1
+      }
+    },
+    "dependencies": [
+      {
+        "bytes": 8020,
+        "exists": true,
+        "path": "Asset/Model/MyGame/建物/ダウンロードアセット/遺跡/RomanRail_01/遺跡_4.bin",
+        "writeStamp": 134272723539683867
+      },
+      {
+        "bytes": 89044,
+        "exists": true,
+        "path": "Asset/Model/MyGame/建物/ダウンロードアセット/遺跡/RomanRail_01/3td_ConcreteDirty_01.jpg",
+        "writeStamp": 134272723539683867
+      }
+    ],
+    "format": "Project1 Asset Meta",
+    "guid": "f75699432facc1c43dcf974e2ae3b4a4",
+    "source": "Asset/Model/MyGame/建物/ダウンロードアセット/遺跡/RomanRail_01/遺跡_4.gltf",
+    "sourceBytes": 2625,
+    "sourceExists": true,
+    "sourceWriteStamp": 134272723539703870,
+    "type": "model",
+    "version": 1
+  }
+}

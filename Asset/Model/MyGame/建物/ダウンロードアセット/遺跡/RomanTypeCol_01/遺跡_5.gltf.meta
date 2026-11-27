@@ -1,0 +1,79 @@
+{
+  "assetMeta": {
+    "caches": {
+      "animation-import": {
+        "cacheBytes": 196,
+        "cacheWriteStamp": 134401427495619670,
+        "path": "AssetCache/AnimationImportCache/3347b2dbe157a105a9bedcfda9b11d41.animcache",
+        "sourceBytes": 3637,
+        "sourceWriteStamp": 134272724207591248,
+        "validationDependencies": [
+          {
+            "bytes": 9664,
+            "exists": true,
+            "path": "Asset/Model/MyGame/建物/ダウンロードアセット/遺跡/RomanTypeCol_01/遺跡_5.bin",
+            "writeStamp": 134272724207561187
+          }
+        ],
+        "validationToken": "a36af57413e06151",
+        "version": 1
+      },
+      "model-cpu": {
+        "cacheBytes": 29786,
+        "cacheWriteStamp": 134401427495709862,
+        "path": "AssetCache/ModelCpuCache/3347b2dbe157a105a9bedcfda9b11d41.modelcpu",
+        "sourceBytes": 3637,
+        "sourceWriteStamp": 134272724207591248,
+        "validationDependencies": [
+          {
+            "bytes": 9664,
+            "exists": true,
+            "path": "Asset/Model/MyGame/建物/ダウンロードアセット/遺跡/RomanTypeCol_01/遺跡_5.bin",
+            "writeStamp": 134272724207561187
+          }
+        ],
+        "validationToken": "a36af57413e06151",
+        "version": 3
+      },
+      "static-collider-skinned": {
+        "cacheBytes": 6928,
+        "cacheWriteStamp": 134396155798178891,
+        "path": "AssetCache/StaticColliderCache/961655c704353d67.tricache",
+        "sourceBytes": 3637,
+        "sourceWriteStamp": 134272724207591248,
+        "validationDependencies": [
+          {
+            "bytes": 9664,
+            "exists": true,
+            "path": "Asset/Model/MyGame/建物/ダウンロードアセット/遺跡/RomanTypeCol_01/遺跡_5.bin",
+            "writeStamp": 134272724207561187
+          }
+        ],
+        "validationToken": "17bc1a24625228f1",
+        "version": 1
+      }
+    },
+    "dependencies": [
+      {
+        "bytes": 9664,
+        "exists": true,
+        "path": "Asset/Model/MyGame/建物/ダウンロードアセット/遺跡/RomanTypeCol_01/遺跡_5.bin",
+        "writeStamp": 134272724207561187
+      },
+      {
+        "bytes": 80212,
+        "exists": true,
+        "path": "Asset/Model/MyGame/建物/ダウンロードアセット/遺跡/RomanTypeCol_01/3td_Concrete_01.jpg",
+        "writeStamp": 134272724207561187
+      }
+    ],
+    "format": "Project1 Asset Meta",
+    "guid": "3347b2dbe157a105a9bedcfda9b11d41",
+    "source": "Asset/Model/MyGame/建物/ダウンロードアセット/遺跡/RomanTypeCol_01/遺跡_5.gltf",
+    "sourceBytes": 3637,
+    "sourceExists": true,
+    "sourceWriteStamp": 134272724207591248,
+    "type": "model",
+    "version": 1
+  }
+}

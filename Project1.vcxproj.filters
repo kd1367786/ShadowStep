@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003" ToolsVersion="4.0">
+  <ItemGroup>
+    <Filter Include="Scr">
+      <UniqueIdentifier>{505baf71-dbb2-1ff7-3940-a98bb04a7f2b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Scr\ProjectConfig">
+      <UniqueIdentifier>{bb1ea4a7-a4ed-4722-b348-7d5ed9843c83}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Scr\Application">
+      <UniqueIdentifier>{15e19914-9c8f-b773-96d8-06494d4b8227}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Scr\Application\Benchmark">
+      <UniqueIdentifier>{63741e7c-8196-3a73-4186-92fb7b3f1935}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Scr\Application\Debug">
+      <UniqueIdentifier>{6c8bc750-4fd6-b18c-60d2-e665c001edd4}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Scr\Application\Application.cpp">
+      <Filter>Scr\Application</Filter>
+    </ClCompile>
+    <ClCompile Include="Scr\Application\Benchmark\AppBenchmark.cpp">
+      <Filter>Scr\Application\Benchmark</Filter>
+    </ClCompile>
+    <ClCompile Include="Scr\Application\Debug\GameplayDebugHotkeys.cpp">
+      <Filter>Scr\Application\Debug</Filter>
+    </ClCompile>
+    <ClCompile Include="Scr\Application\WinMain.cpp">
+      <Filter>Scr\Application</Filter>
+    </ClCompile>
+    <ClCompile Include="Scr\Pch.cpp">
+      <Filter>Scr</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Scr\ProjectConfig\ProjectSettings.h">
+      <Filter>Scr\ProjectConfig</Filter>
+    </ClInclude>
+    <ClInclude Include="Scr\Application\Application.h">
+      <Filter>Scr\Application</Filter>
+    </ClInclude>
+    <ClInclude Include="Scr\Application\ApplicationConfig.h">
+      <Filter>Scr\Application</Filter>
+    </ClInclude>
+    <ClInclude Include="Scr\Application\Benchmark\AppBenchmark.h">
+      <Filter>Scr\Application\Benchmark</Filter>
+    </ClInclude>
+    <ClInclude Include="Scr\Application\Debug\GameplayDebugHotkeys.h">
+      <Filter>Scr\Application\Debug</Filter>
+    </ClInclude>
+    <ClInclude Include="Scr\Pch.h">
+      <Filter>Scr</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Scr\ProjectConfig\ProjectSceneIds.inl">
+      <Filter>Scr\ProjectConfig</Filter>
+    </None>
+  </ItemGroup>
+</Project>

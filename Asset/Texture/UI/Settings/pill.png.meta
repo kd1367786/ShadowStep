@@ -1,0 +1,25 @@
+{
+  "assetMeta": {
+    "caches": {
+      "dds-srgb": {
+        "cacheBytes": 87528,
+        "cacheWriteStamp": 134402250439878520,
+        "path": "AssetCache/TextureCache/c50caa348420a64bdf8d70f6fea6a77d_srgb.dds",
+        "sourceBytes": 2865,
+        "sourceWriteStamp": 134351609979821167,
+        "validationDependencies": [],
+        "validationToken": "868d6dfe1ebc5c80",
+        "version": 2
+      }
+    },
+    "dependencies": [],
+    "format": "Project1 Asset Meta",
+    "guid": "c50caa348420a64bdf8d70f6fea6a77d",
+    "source": "Asset/Texture/UI/Settings/pill.png",
+    "sourceBytes": 2865,
+    "sourceExists": true,
+    "sourceWriteStamp": 134351609979821167,
+    "type": "texture",
+    "version": 1
+  }
+}

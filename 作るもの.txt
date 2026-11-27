@@ -1,0 +1,14 @@
+この環境について、Render Graph（レンダーグラフ、Clustered Shading（クラスタードシェーディング）GPU Particle System（GPUパーティクル）Auto Exposure（自動露出）Deferred Decal（デカール）を導入してほしい。この環境について、Render Graph（レンダーグラフ、Clustered Shading（クラスタードシェーディング）GPU Particle System（GPUパーティクル）Auto Exposure（自動露出）Deferred Decal（デカール）を導入してほしい。
+
+
+ガラスの透過部分をちゃんとすること	済
+ゴールのエフェクトをきれいにすること	済
+gpuパーティクルに移行すること		済
+
+エフェクトの色が単調なので改善する	済
+
+
+外部ファイルにてエディタモード、実行モードを操作する仕組みを作る
+（falseのときはエディタが起動、trueのときは実行モードが起動）
+
+

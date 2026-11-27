@@ -1,0 +1,80 @@
+{
+  "assetMeta": {
+    "caches": {
+      "animation-import": {
+        "cacheBytes": 518,
+        "cacheWriteStamp": 134401427498946309,
+        "path": "AssetCache/AnimationImportCache/c910e2a6da7e239b588e0b6e9d2e53d4.animcache",
+        "sourceBytes": 11167,
+        "sourceWriteStamp": 134272728486076131,
+        "validationDependencies": [
+          {
+            "bytes": 166448,
+            "exists": true,
+            "path": "Asset/Model/MyGame/建物/ダウンロードアセット/遺跡/TempleRuin_01/遺跡_11.bin",
+            "writeStamp": 134272728485986030
+          }
+        ],
+        "validationToken": "1e9ad077e53a988b",
+        "version": 1
+      },
+      "model-cpu": {
+        "cacheBytes": 485704,
+        "cacheWriteStamp": 134401427499046650,
+        "path": "AssetCache/ModelCpuCache/c910e2a6da7e239b588e0b6e9d2e53d4.modelcpu",
+        "sourceBytes": 11167,
+        "sourceWriteStamp": 134272728486076131,
+        "validationDependencies": [
+          {
+            "bytes": 166448,
+            "exists": true,
+            "path": "Asset/Model/MyGame/建物/ダウンロードアセット/遺跡/TempleRuin_01/遺跡_11.bin",
+            "writeStamp": 134272728485986030
+          }
+        ],
+        "validationToken": "1e9ad077e53a988b",
+        "version": 3
+      }
+    },
+    "dependencies": [
+      {
+        "bytes": 166448,
+        "exists": true,
+        "path": "Asset/Model/MyGame/建物/ダウンロードアセット/遺跡/TempleRuin_01/遺跡_11.bin",
+        "writeStamp": 134272728485986030
+      },
+      {
+        "bytes": 155492,
+        "exists": true,
+        "path": "Asset/Model/MyGame/建物/ダウンロードアセット/遺跡/TempleRuin_01/3td_BrickRoundGrass_01.jpg",
+        "writeStamp": 134272728485996084
+      },
+      {
+        "bytes": 110312,
+        "exists": true,
+        "path": "Asset/Model/MyGame/建物/ダウンロードアセット/遺跡/TempleRuin_01/3td_BrickOldSharp_03.jpg",
+        "writeStamp": 134272728486036123
+      },
+      {
+        "bytes": 127768,
+        "exists": true,
+        "path": "Asset/Model/MyGame/建物/ダウンロードアセット/遺跡/TempleRuin_01/3td_BrickOldGray_02.jpg",
+        "writeStamp": 134272728486036123
+      },
+      {
+        "bytes": 87504,
+        "exists": true,
+        "path": "Asset/Model/MyGame/建物/ダウンロードアセット/遺跡/TempleRuin_01/3td_Concrete_mossy_01.jpg",
+        "writeStamp": 134272728486046137
+      }
+    ],
+    "format": "Project1 Asset Meta",
+    "guid": "c910e2a6da7e239b588e0b6e9d2e53d4",
+    "source": "Asset/Model/MyGame/建物/ダウンロードアセット/遺跡/TempleRuin_01/遺跡_11.gltf",
+    "sourceBytes": 11167,
+    "sourceExists": true,
+    "sourceWriteStamp": 134272728486076131,
+    "type": "model",
+    "version": 1
+  }
+}

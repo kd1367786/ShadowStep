@@ -1,0 +1,35 @@
+{
+  "assetMeta": {
+    "caches": {
+      "animation-import": {
+        "cacheBytes": 44,
+        "cacheWriteStamp": 134402254082834492,
+        "path": "AssetCache/AnimationImportCache/9de4751ee98574fbdfb73b6140b629db.animcache",
+        "sourceBytes": 1798,
+        "sourceWriteStamp": 134391379638000900,
+        "validationDependencies": [],
+        "validationToken": "2b935d480f79859d",
+        "version": 1
+      },
+      "model-cpu": {
+        "cacheBytes": 898,
+        "cacheWriteStamp": 134402254082882199,
+        "path": "AssetCache/ModelCpuCache/9de4751ee98574fbdfb73b6140b629db.modelcpu",
+        "sourceBytes": 1798,
+        "sourceWriteStamp": 134391379638000900,
+        "validationDependencies": [],
+        "validationToken": "2b935d480f79859d",
+        "version": 3
+      }
+    },
+    "dependencies": [],
+    "format": "Project1 Asset Meta",
+    "guid": "9de4751ee98574fbdfb73b6140b629db",
+    "source": "Asset/Model/MyGame/オブジェクト/鏡の床/MirrorFloor.gltf",
+    "sourceBytes": 1798,
+    "sourceExists": true,
+    "sourceWriteStamp": 134391379638000900,
+    "type": "model",
+    "version": 1
+  }
+}

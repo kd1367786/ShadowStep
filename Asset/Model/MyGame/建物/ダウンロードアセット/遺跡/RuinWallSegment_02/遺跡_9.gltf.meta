@@ -1,0 +1,102 @@
+{
+  "assetMeta": {
+    "caches": {
+      "animation-import": {
+        "cacheBytes": 201,
+        "cacheWriteStamp": 134402250773982836,
+        "path": "AssetCache/AnimationImportCache/916d2ff39ae64f93973865dbd878b2e2.animcache",
+        "sourceBytes": 3648,
+        "sourceWriteStamp": 134272727112835077,
+        "validationDependencies": [
+          {
+            "bytes": 3640,
+            "exists": true,
+            "path": "Asset/Model/MyGame/建物/ダウンロードアセット/遺跡/RuinWallSegment_02/遺跡_9.bin",
+            "writeStamp": 134272727112815125
+          }
+        ],
+        "validationToken": "e3a3309734bde95a",
+        "version": 1
+      },
+      "model-cpu": {
+        "cacheBytes": 12581,
+        "cacheWriteStamp": 134402250774117937,
+        "path": "AssetCache/ModelCpuCache/916d2ff39ae64f93973865dbd878b2e2.modelcpu",
+        "sourceBytes": 3648,
+        "sourceWriteStamp": 134272727112835077,
+        "validationDependencies": [
+          {
+            "bytes": 3640,
+            "exists": true,
+            "path": "Asset/Model/MyGame/建物/ダウンロードアセット/遺跡/RuinWallSegment_02/遺跡_9.bin",
+            "writeStamp": 134272727112815125
+          }
+        ],
+        "validationToken": "e3a3309734bde95a",
+        "version": 3
+      },
+      "static-collider": {
+        "cacheBytes": 1888,
+        "cacheWriteStamp": 134317878024336053,
+        "path": "AssetCache/StaticColliderCache/2b8fbf19988e0603.tricache",
+        "sourceBytes": 3648,
+        "sourceWriteStamp": 134272727112835077,
+        "validationDependencies": [
+          {
+            "bytes": 3640,
+            "exists": true,
+            "path": "Asset/Model/MyGame/建物/ダウンロードアセット/遺跡/RuinWallSegment_02/遺跡_9.bin",
+            "writeStamp": 134272727112815125
+          }
+        ],
+        "validationToken": "a300244dbfddc3dc",
+        "version": 1
+      },
+      "static-collider-skinned": {
+        "cacheBytes": 1888,
+        "cacheWriteStamp": 134402250862472698,
+        "path": "AssetCache/StaticColliderCache/d3d96153f4cd5569.tricache",
+        "sourceBytes": 3648,
+        "sourceWriteStamp": 134272727112835077,
+        "validationDependencies": [
+          {
+            "bytes": 3640,
+            "exists": true,
+            "path": "Asset/Model/MyGame/建物/ダウンロードアセット/遺跡/RuinWallSegment_02/遺跡_9.bin",
+            "writeStamp": 134272727112815125
+          }
+        ],
+        "validationToken": "e3a3309734bde95a",
+        "version": 1
+      }
+    },
+    "dependencies": [
+      {
+        "bytes": 3640,
+        "exists": true,
+        "path": "Asset/Model/MyGame/建物/ダウンロードアセット/遺跡/RuinWallSegment_02/遺跡_9.bin",
+        "writeStamp": 134272727112815125
+      },
+      {
+        "bytes": 87504,
+        "exists": true,
+        "path": "Asset/Model/MyGame/建物/ダウンロードアセット/遺跡/RuinWallSegment_02/3td_Concrete_mossy_01.jpg",
+        "writeStamp": 134272727112815125
+      },
+      {
+        "bytes": 127768,
+        "exists": true,
+        "path": "Asset/Model/MyGame/建物/ダウンロードアセット/遺跡/RuinWallSegment_02/3td_BrickOldGray_02.jpg",
+        "writeStamp": 134272727112825071
+      }
+    ],
+    "format": "Project1 Asset Meta",
+    "guid": "916d2ff39ae64f93973865dbd878b2e2",
+    "source": "Asset/Model/MyGame/建物/ダウンロードアセット/遺跡/RuinWallSegment_02/遺跡_9.gltf",
+    "sourceBytes": 3648,
+    "sourceExists": true,
+    "sourceWriteStamp": 134272727112835077,
+    "type": "model",
+    "version": 1
+  }
+}

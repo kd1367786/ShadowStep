@@ -1,0 +1,25 @@
+{
+  "assetMeta": {
+    "caches": {
+      "dds-srgb": {
+        "cacheBytes": 5592552,
+        "cacheWriteStamp": 134402250770824483,
+        "path": "AssetCache/TextureCache/8ba84b4cbc40db60f88c53902002d7ec_srgb.dds",
+        "sourceBytes": 267727,
+        "sourceWriteStamp": 134320992108136826,
+        "validationDependencies": [],
+        "validationToken": "d4c94f887b210d53",
+        "version": 2
+      }
+    },
+    "dependencies": [],
+    "format": "Project1 Asset Meta",
+    "guid": "8ba84b4cbc40db60f88c53902002d7ec",
+    "source": "Asset/Texture/MyGame/TimeControl/auto_rewind_overlay.png",
+    "sourceBytes": 267727,
+    "sourceExists": true,
+    "sourceWriteStamp": 134320992108136826,
+    "type": "texture",
+    "version": 1
+  }
+}

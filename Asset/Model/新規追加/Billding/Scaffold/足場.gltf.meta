@@ -1,0 +1,79 @@
+{
+  "assetMeta": {
+    "caches": {
+      "animation-import": {
+        "cacheBytes": 42,
+        "cacheWriteStamp": 134402250773460071,
+        "path": "AssetCache/AnimationImportCache/aa834c3ade5534f601f25ee4063285e6.animcache",
+        "sourceBytes": 1844,
+        "sourceWriteStamp": 134335653590133997,
+        "validationDependencies": [
+          {
+            "bytes": 840,
+            "exists": true,
+            "path": "Asset/Model/新規追加/Billding/Scaffold/足場.bin",
+            "writeStamp": 134335653590123999
+          }
+        ],
+        "validationToken": "48043abd62cc3aa7",
+        "version": 1
+      },
+      "model-cpu": {
+        "cacheBytes": 3090,
+        "cacheWriteStamp": 134402250773540081,
+        "path": "AssetCache/ModelCpuCache/aa834c3ade5534f601f25ee4063285e6.modelcpu",
+        "sourceBytes": 1844,
+        "sourceWriteStamp": 134335653590133997,
+        "validationDependencies": [
+          {
+            "bytes": 840,
+            "exists": true,
+            "path": "Asset/Model/新規追加/Billding/Scaffold/足場.bin",
+            "writeStamp": 134335653590123999
+          }
+        ],
+        "validationToken": "48043abd62cc3aa7",
+        "version": 3
+      },
+      "static-collider-skinned": {
+        "cacheBytes": 448,
+        "cacheWriteStamp": 134402250861150646,
+        "path": "AssetCache/StaticColliderCache/aa01ce4947801eae.tricache",
+        "sourceBytes": 1844,
+        "sourceWriteStamp": 134335653590133997,
+        "validationDependencies": [
+          {
+            "bytes": 840,
+            "exists": true,
+            "path": "Asset/Model/新規追加/Billding/Scaffold/足場.bin",
+            "writeStamp": 134335653590123999
+          }
+        ],
+        "validationToken": "48043abd62cc3aa7",
+        "version": 1
+      }
+    },
+    "dependencies": [
+      {
+        "bytes": 840,
+        "exists": true,
+        "path": "Asset/Model/新規追加/Billding/Scaffold/足場.bin",
+        "writeStamp": 134335653590123999
+      },
+      {
+        "bytes": 127768,
+        "exists": true,
+        "path": "Asset/Model/新規追加/Billding/Scaffold/3td_BrickOldGray_02.jpg",
+        "writeStamp": 134272726549537089
+      }
+    ],
+    "format": "Project1 Asset Meta",
+    "guid": "aa834c3ade5534f601f25ee4063285e6",
+    "source": "Asset/Model/新規追加/Billding/Scaffold/足場.gltf",
+    "sourceBytes": 1844,
+    "sourceExists": true,
+    "sourceWriteStamp": 134335653590133997,
+    "type": "model",
+    "version": 1
+  }
+}

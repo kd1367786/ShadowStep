@@ -1,0 +1,228 @@
+================================================================================
+ コード評価レポート（統一性・視認性の観点）
+ 作成日: 2026-11-10
+ 対象  : Project1 / EngineCore / HotReloadSamplePlugin（C++ / HLSL 約26万行）
+         EngineCore 約11.7万行 / Plugin 約14万行 / Project1 約0.3万行
+ 方法  : CONTRIBUTING.md の規約に対する機械的チェック（grep 集計）＋主要ファイルの目視
+         ※ 件数は grep による概算。
+================================================================================
+
+
+■ 総評
+--------------------------------------------------------------------------------
+ファイル形式（文字コード・改行・タブ）と依存方向は非常によく揃っている。
+一方で「規約ができる前に書かれた古いコード」と「規約に沿った新しいコード」が
+混在しており、これが統一性を下げる最大の原因になっている。
+新しく書かれた Game 側は規約どおり、古い Common 側に旧スタイルが残っている。
+
+
+■ 良い点
+--------------------------------------------------------------------------------
+・文字コード/改行      : BOM 0件、CRLF 0件、末尾改行なし 0件。完全準拠。
+・依存方向             : check_dependency_direction.ps1 の 3 項目すべて OK。
+・include 規則         : 対応ヘッダーを先頭に include しているのは 324件中 319件。
+・m_ プレフィックス    : 2029種類中、表記ゆれは 12種類のみ。
+・関数の長さ           : 8234関数中、200行超は 1つだけ
+                         （SourceGenerator.cpp:489 UpgradeLegacyGeneratedCppIfNeeded 530行）。
+・コメント             : 「なぜそうするか」が書かれている。cmp_KeyItem.h は手本になる品質。
+・#pragma once         : 全ヘッダーにあり。TODO の残骸もほぼ無し。
+
+
+================================================================================
+ 優先度：高（統一性に大きく影響）
+================================================================================
+
+[H-1] System の書き方が新旧 2 種類ある
+  旧（主に Common）: 実装をすべてヘッダーに書き、.cpp は自動生成の登録処理だけ（45行）。
+      例) Common/Render/sys_RenderTransform.h 1855行 / .cpp 45行
+      900行超の sys_*.h が 7 つ:
+        sys_RenderTransform.h(1855) sys_ModelBatchRenderer.h(1854) sys_RenderString2D.h(1737)
+        sys_PhysicsCollider.h(1349) sys_ModelBatchCollider.h(1123) sys_Collider2D.h(1059)
+        sys_RenderSprite2D.h(904)
+  新（主に Game）: ヘッダーは宣言のみ、実装は .cpp。
+      例) Game/Gimmick/sys_KeyChain.h 36行 / .cpp 1240行
+  影響: 旧スタイルのヘッダーは ImGuizmo / SceneManager / 物理など 20 以上を include するため、
+        include した側すべてのビルドが遅くなり、実装の場所も追いにくい。
+  対応: ヘッダーは宣言だけにし、実装を .cpp に移す（新スタイルに統一）。
+
+[H-2] Component ヘッダーにエディタ用コードが残っている（CONTRIBUTING 違反）
+  規約「ExposeToEditor / 重い ImGui 編集補助は .cpp 側へ移す」に反している。
+  ・cmp_*.h 63個中 17個に ImGui:: 呼び出しがある
+  ・Common/Render/cmp_ModelRenderer.h は 2729行。UV 範囲ピッカー（ImGui）までヘッダー内
+  ・Game/Player/cmp_Player.h:350 付近に EditorSection_* 関数（ImGui 呼び出し 155か所）
+  対応: エディタ用関数を .cpp へ移す。
+
+[H-3] namespace が揃っていない
+  cmp_ / sys_ のうち 78個は namespace ECS の中、57個はグローバル。
+  同じフォルダー内でも混在（例: Game/Gimmick は ECS 7 / グローバル 9）。
+  使う側が型ごとに「ECS:: が要るか」を覚える必要がある。
+  対応: ECS に統一する。
+
+[H-4] 共通ヘルパーがあるのに、ファイルごとに作り直されている
+  Framework/Core/AppMath.h に AppSaturate / AppSmoothStep / AppLerp / kAppPi があるのに、
+  約30か所でローカルに再定義されている。しかも名前が毎回違う:
+    Sat / Sat01 / Saturate
+    SmoothStep / SmoothStep01
+    EaseOutCubic / EaseOutCubic01
+  SmoothStep は「引数1つ版」と「引数3つ版」が混在（同じ名前で意味が違う）。
+  定数の重複: kPi 10ファイル / kMaxDt 10 / kDegToRad 8
+  関数の重複: ToLower 8 / WideToUtf8 3 / Clamp01 3
+  対応: Framework/Core に Easing.h 等を作り一本化。EaseOutBack / LerpAngle も含める。
+
+[H-5] Inspector の表示言語が Component ごとにバラバラ
+  ImGui ラベル 2847個中、日本語は 939個。問題は割合より「Component ごとに極端」なこと。
+    ほぼ英語  : cmp_DeformableModelRenderer(日本語2%) cmp_StringRender(4%) cmp_PersonaBackdrop(6%)
+    ほぼ日本語: cmp_MovingWall(97%) cmp_ContactColorChange(100%) cmp_CollisionNode2D.h(100%)
+  規約はコメント言語しか定めていない。
+  対応: UI 言語のルールを CONTRIBUTING に追加し、既存を揃える。
+
+
+================================================================================
+ 優先度：中（命名・読みやすさ）
+================================================================================
+
+[M-1] 同じ型に 2 つの名前がある
+  ECS::ModelRendererComponent = cmp_ModelRenderer のような互換用の別名が 21個。
+  ほとんど使われていない（Render_Transform は使用 1か所）。→ 削除する。
+
+[M-2] Engine 側と Plugin 側で Component の命名が違う
+  Framework の TransformComponent はメンバーに m_ を付けない（transform, world, dirty）。
+  Plugin の cmp_ は m_ を付ける。どちらかに揃えるか、規約で区別を明文化する。
+
+[M-3] クラス名 standardShader だけ小文字始まり（参照 318か所）
+  public インターフェース約600行、.cpp 6505行の巨大クラスでもある。
+  場所: EngineCore/Scr/Framework/Shader/StandardShader/StandardShader.h:231
+
+[M-4] 定数バッファのメンバー名が混在
+  mView（m=行列の意味で、メンバーの m_ と紛らわしい）/ CamPos / currJitterPixels
+  場所: StandardShader.h:36 CameraConstantBuffer
+
+[M-5] 列挙型の書き方が混在
+  普通の enum 25個 / enum class 139個。eDrawPhase_3D だけ接頭辞 e。
+  ローカル enum に TM_Rewind 形式（Game/Ui/sys_GameHud.cpp:534）。
+
+[M-6] シングルトンの取得関数名が 2 種類
+  Instance()（SceneManager / Logger / PhysicsWorld ...）と
+  Get()（ECSComponentFactory / NodeGraphFunctionRegistry / NodeGraphSignalRegistry）。
+
+[M-7] m_ の後が大文字のメンバーが 12個
+  m_Goal / m_PostRT / m_PostTex / m_GameScreenRT / m_GameScreenTex / m_Texture / m_Editor など。
+
+[M-8] g_（199種類）と s_（194種類）が使われているが、規約は m_ / p_ のことしか書いていない。
+
+[M-9] PCH 内の using namespace DirectX;（EngineCore/Scr/EngineCore/Pch.h:146）
+  全ファイルに効くため、DirectX::XMFLOAT3 と XMFLOAT3 の書き方が混在している。
+
+
+================================================================================
+ 優先度：中（規約違反・堅牢性）
+================================================================================
+
+[M-10] ログ規約違反
+  「ログは Debug::Logger を使う」だが、OutputDebugStringA / printf の直接使用が 42ファイル。
+  例) EngineCore/Scr/Editor/UndoRedo/EditorUndoRedo.cpp、Editor/ImGuiManager.cpp
+
+[M-11] 例外の握りつぶし
+  catch (...) が 240か所、うち中身が空の catch (...) {} が 57か所。
+  例) Scr/Application/Application.cpp:223
+  最低でも Logger に出す。
+
+[M-12] HLSL のインデント違反（.editorconfig はタブ指定）
+  Plugin 側の HLSL 12ファイルがスペースインデント:
+    CurvedUiWarp_PS / FullscreenTriangle_VS / SpriteCompatible_PS / SpriteCompatible_VS /
+    ModelCapture / GameFeelOverlay_PS / PersonaBackdrop_PS / PersonaCutIn_PS /
+    StageCrystal_PS / SunBurnOverlay_PS / TimeWarpOverlay_PS / TreeGrowthClock_PS
+  行末空白: Common/Render/cmp_DeformableModelRenderer.cpp
+
+[M-13] include の表記ゆれ・不要な include
+  ・#include" とスペース無しが 10ファイル（Pch.h / Framework.h 含む）
+  ・PCH を "Scr/EngineCore/Pch.h" と別表記で include している箇所が 1つ
+  ・PCH（Pch.h / Framework.h）に入っているヘッダーを .cpp で再 include している箇所が多数
+    （→ 本レポート末尾「include 整理の実施内容」を参照）
+  ・相対パス "../../../../../MyLibrary/.../dxcapi.h" を深さ違いで複数試している
+      EngineCore/Scr/Framework/Graphics/RayTracing/DxrReflection.cpp:17
+      EngineCore/Scr/Framework/Shader/StandardShader/MeshShaderPipelineUtils.h:33
+    フォルダーをコピーすると壊れやすい。インクルードディレクトリで解決すべき。
+
+[M-14] ビルド設定の不一致
+  ・Project1 だけ 2 構成で ConformanceMode=Default、1 構成だけ WarningLevel=Level4
+  ・EngineCore / Plugin は Level3
+  ・全プロジェクトを /W4 + /permissive- に揃えると警告の基準が統一される。
+  ・現状 Level3 でも Debug|x64 フルビルドで警告が約4500件出ている。
+    警告が多すぎて新しい警告に気付けないため、種類別に集計して潰していくべき。
+
+
+================================================================================
+ 優先度：低（リポジトリ・アセット）
+================================================================================
+
+[L-1] git 管理されていない。代わりに 6MB の zip がルートにあり、親フォルダーに
+      「- back1」「- コピー」のフォルダーが多数ある。大きな変更の前に git init を強く推奨。
+[L-2] ルートに imgui.ini（実行時生成物）がある。
+      作るもの.txt は同じ文が 2回書かれている。
+[L-3] Docs/CLAUDE.md がルートではなく Docs の下にあるため、Claude Code が自動で読まない。
+[L-4] アセット名の誤字: Billding / croud.hdr / Gost / LowPolyPhoneix
+      仮名のまま: 新規追加/、test1.hdr。日本語と英語のフォルダー名が混在。
+[L-5] .blend の元データや make_game_se.py が、実行時に読むアセットと同じ場所にある。
+[L-6] .meta が無い wav: Asset/Sound/SE/Gimmick/checkpoint.wav, key_pickup.wav, unlock.wav
+      （未使用か、登録漏れの可能性）
+[L-7] scn_Game / scn_Setting / scn_Direction が TODO だけの自動生成ひな形のまま。
+
+
+================================================================================
+ 推奨する対応順
+================================================================================
+ 1. 数学ヘルパーを Framework/Core に一本化（機械的に置換でき、効果大・低リスク）
+ 2. namespace を ECS に統一し、互換用の別名 21個を削除
+ 3. 旧スタイルの System / Component を新スタイルへ（宣言のみのヘッダー＋ImGui は .cpp）
+    cmp_ModelRenderer.h と sys_RenderTransform.h から着手
+ 4. UI 言語・g_/s_・enum・シングルトン取得名を CONTRIBUTING に追記し既存を揃える
+ 5. 空 catch と OutputDebugString を Logger に置換、HLSL のインデント修正
+ 6. git 導入、ビルド設定を /W4 に統一
+
+
+================================================================================
+ include 整理の実施内容（2026-11-10 実施済み）
+================================================================================
+
+■ 方針
+  ・削除対象は .cpp のみ。ヘッダー (.h) は単体で include しても壊れない
+    「自己完結性」を保つため触っていない。
+  ・PCH の入口ファイルに「直接」書かれているヘッダーだけを重複とみなした。
+      EngineCore / Project1 : EngineCore/Pch.h, Framework/Framework.h
+      Plugin                : 上記 + Plugin の Pch.h, framework.h, HotReloadPluginGameObject.h
+    別のヘッダー経由で「たまたま」入っているだけのものは削除していない。
+    （途中のヘッダーを1つ直しただけで大量の .cpp が壊れる、もろい状態を避けるため）
+  ・#if / #ifdef ブロック内の include、#pragma once の無いファイル（.inl 等）は対象外。
+  ・.cpp 自身の対応ヘッダー（Foo.cpp -> Foo.h）と Pch.h の行は規約どおり残した。
+  ・Generated/ と Generator/Templates/ 以下の .cpp は対象外。
+
+■ 変更内容
+  1. EngineCore/Scr/EngineCore/Pch.h
+     ・多くの .cpp が個別に include していた標準ヘッダーを PCH に明示追加:
+         <set> <utility> <limits> <chrono> <system_error>
+         <cmath> <cstdio> <cstring> <cctype> <cwctype> <cfloat> <climits>
+     ・<fileSystem> の大文字表記を <filesystem> に修正
+  2. .cpp 315ファイルから include 2496行を削除
+       PCH に含まれる標準/外部ヘッダー     1499行（<algorithm> <cmath> <string> <imgui.h> など）
+       PCH に含まれるプロジェクトヘッダー   969行（framework.h 190 / HotReloadPluginAPI.h 91 /
+                                                 SceneManager.h 76 / Dx12Device.h 70 など）
+       同一ファイル内で 2 回書かれていた     28行（VsProjectFile.cpp の HotReloadEditorCommon.h など）
+     削除した行の一覧: Docs/include整理_削除一覧.txt
+  3. HotReload ソース生成テンプレート（*.cpp.tmpl, Examples/HotReloadPlugin_GameObjectSample.cpp）
+     から #include "framework.h"（と PluginGameObject の HotReloadPluginGameObject.h）を削除。
+     Pch.h が framework.h を include しているため重複していた。
+     これを直さないと、新しく生成したファイルで同じ重複が再発する。
+
+■ 検証
+  ・変更前 : Debug|x64 ソリューションビルド成功（エラー 0 / 警告 4632）
+  ・変更後 : Debug|x64 フルリビルド成功（エラー 0 / 警告 4500）
+             Project1 / EngineCore / HotReloadSamplePlugin の3プロジェクトすべて再コンパイル
+  ・未検証 : Release 構成のビルド、実行時の動作確認
+             （include の削除なので動作は変わらない想定）
+
+■ 残っている課題
+  ・ヘッダー側の不要な include（例: sys_RenderTransform.h が ImGuizmo や SceneManager を
+    include している）は未対応。これは [H-1]（実装を .cpp へ移す）と一緒に直すのが効率的。
+  ・.cpp の中で実際には使っていない include（PCH と無関係なもの）は、今回の機械的な方法では
+    検出できない。include-what-you-use 等のツールか、手作業での確認が必要。

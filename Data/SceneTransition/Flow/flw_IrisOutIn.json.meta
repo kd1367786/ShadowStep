@@ -1,0 +1,16 @@
+{
+  "assetDependencyCount": 4,
+  "compiledBinary": "Data/SceneTransition/Flow/flw_IrisOutIn.scene.bin",
+  "componentCount": 3,
+  "componentTypeCount": 3,
+  "entityCount": 1,
+  "format": "Project1 Scene Runtime Cache",
+  "note": "JSON is authoritative. Delete this file or .scene.bin at any time; it will be rebuilt automatically.",
+  "source": "Data/SceneTransition/Flow/flw_IrisOutIn.json",
+  "sourceBytes": 27877,
+  "sourceHashFnv1a64": "41449597db720bf9",
+  "sourceWriteStamp": 134300903121538470,
+  "uniqueComponentPayloads": 3,
+  "validation": "fast=size+writeStamp; fallback=full FNV1a64 only when source timestamp changes",
+  "version": 3
+}

@@ -1,0 +1,25 @@
+{
+  "assetMeta": {
+    "caches": {
+      "dds-srgb": {
+        "cacheBytes": 87528,
+        "cacheWriteStamp": 134402250444922359,
+        "path": "AssetCache/TextureCache/61908cdf8db445d5657b120c0e9cf271_srgb.dds",
+        "sourceBytes": 2713,
+        "sourceWriteStamp": 134369424796875080,
+        "validationDependencies": [],
+        "validationToken": "36af3011e1d672db",
+        "version": 2
+      }
+    },
+    "dependencies": [],
+    "format": "Project1 Asset Meta",
+    "guid": "61908cdf8db445d5657b120c0e9cf271",
+    "source": "Asset/Texture/UI/Hud/v2/icon_moon.png",
+    "sourceBytes": 2713,
+    "sourceExists": true,
+    "sourceWriteStamp": 134369424796875080,
+    "type": "texture",
+    "version": 1
+  }
+}

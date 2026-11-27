@@ -1,0 +1,56 @@
+{
+  "assetMeta": {
+    "caches": {
+      "animation-import": {
+        "cacheBytes": 90,
+        "cacheWriteStamp": 134401427497310396,
+        "path": "AssetCache/AnimationImportCache/b9a749c803971331d2c3df6745960f63.animcache",
+        "sourceBytes": 12300,
+        "sourceWriteStamp": 134363830780911022,
+        "validationDependencies": [
+          {
+            "bytes": 9208,
+            "exists": true,
+            "path": "Asset/Model/MyGame/オブジェクト/棺桶/Coffin.bin",
+            "writeStamp": 134245032556276229
+          }
+        ],
+        "validationToken": "067306df1163ce87",
+        "version": 1
+      },
+      "model-cpu": {
+        "cacheBytes": 411797,
+        "cacheWriteStamp": 134401427497400867,
+        "path": "AssetCache/ModelCpuCache/b9a749c803971331d2c3df6745960f63.modelcpu",
+        "sourceBytes": 12300,
+        "sourceWriteStamp": 134363830780911022,
+        "validationDependencies": [
+          {
+            "bytes": 9208,
+            "exists": true,
+            "path": "Asset/Model/MyGame/オブジェクト/棺桶/Coffin.bin",
+            "writeStamp": 134245032556276229
+          }
+        ],
+        "validationToken": "067306df1163ce87",
+        "version": 3
+      }
+    },
+    "dependencies": [
+      {
+        "bytes": 9208,
+        "exists": true,
+        "path": "Asset/Model/MyGame/オブジェクト/棺桶/Coffin.bin",
+        "writeStamp": 134245032556276229
+      }
+    ],
+    "format": "Project1 Asset Meta",
+    "guid": "b9a749c803971331d2c3df6745960f63",
+    "source": "Asset/Model/MyGame/オブジェクト/棺桶/Coffin.gltf",
+    "sourceBytes": 12300,
+    "sourceExists": true,
+    "sourceWriteStamp": 134363830780911022,
+    "type": "model",
+    "version": 1
+  }
+}

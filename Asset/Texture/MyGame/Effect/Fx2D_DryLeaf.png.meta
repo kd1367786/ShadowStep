@@ -1,0 +1,25 @@
+{
+  "assetMeta": {
+    "caches": {
+      "dds-srgb": {
+        "cacheBytes": 87528,
+        "cacheWriteStamp": 134402250484929253,
+        "path": "AssetCache/TextureCache/0c2012dfe181b7410c8562824df635f4_srgb.dds",
+        "sourceBytes": 8860,
+        "sourceWriteStamp": 134395233337786441,
+        "validationDependencies": [],
+        "validationToken": "2cf2a9b7e54372b5",
+        "version": 2
+      }
+    },
+    "dependencies": [],
+    "format": "Project1 Asset Meta",
+    "guid": "0c2012dfe181b7410c8562824df635f4",
+    "source": "Asset/Texture/MyGame/Effect/Fx2D_DryLeaf.png",
+    "sourceBytes": 8860,
+    "sourceExists": true,
+    "sourceWriteStamp": 134395233337786441,
+    "type": "texture",
+    "version": 1
+  }
+}

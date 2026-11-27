@@ -1,0 +1,25 @@
+{
+  "assetMeta": {
+    "caches": {
+      "dds-srgb": {
+        "cacheBytes": 87528,
+        "cacheWriteStamp": 134401287411562338,
+        "path": "AssetCache/TextureCache/25822ad23731278579e9cf08471d57c0_srgb.dds",
+        "sourceBytes": 6553,
+        "sourceWriteStamp": 134395245922955166,
+        "validationDependencies": [],
+        "validationToken": "650fadf07bdaab51",
+        "version": 2
+      }
+    },
+    "dependencies": [],
+    "format": "Project1 Asset Meta",
+    "guid": "25822ad23731278579e9cf08471d57c0",
+    "source": "Asset/Texture/MyGame/Effect/Vfx2/Rune2.png",
+    "sourceBytes": 6553,
+    "sourceExists": true,
+    "sourceWriteStamp": 134395245922955166,
+    "type": "texture",
+    "version": 1
+  }
+}

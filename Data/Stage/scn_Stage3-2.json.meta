@@ -1,0 +1,340 @@
+{
+  "assetDependencyCount": 50,
+  "assetMeta": {
+    "caches": {
+      "scene-runtime": {
+        "cacheBytes": 232414,
+        "cacheWriteStamp": 134369893045897772,
+        "path": "Data/Stage/scn_Stage3-2.scene.bin",
+        "sourceBytes": 348395,
+        "sourceWriteStamp": 134369893045562528,
+        "validationDependencies": [],
+        "validationToken": "79ad2de8ea9c4477",
+        "version": 3
+      }
+    },
+    "dependencies": [
+      {
+        "bytes": 4194322,
+        "exists": true,
+        "path": "Asset/Effect/Vfx/brackeys_vfx_bundle/brackeys_vfx_bundle/flipbooks/explosion_01_8x8.tga",
+        "writeStamp": 134280300783358760
+      },
+      {
+        "bytes": 16444987,
+        "exists": true,
+        "path": "Asset/Environment/croud.hdr",
+        "writeStamp": 134226738217784722
+      },
+      {
+        "bytes": 16885830,
+        "exists": true,
+        "path": "Asset/Environment/qwantani_dusk_2_puresky_4k.hdr",
+        "writeStamp": 134226058798273196
+      },
+      {
+        "bytes": 12659983,
+        "exists": true,
+        "path": "Asset/Environment/test1.hdr",
+        "writeStamp": 134237284560974397
+      },
+      {
+        "bytes": 3873446,
+        "exists": true,
+        "path": "Asset/Environment/test_sunny1.hdr",
+        "writeStamp": 134230341529862180
+      },
+      {
+        "bytes": 4256744,
+        "exists": true,
+        "path": "Asset/Font/Kaisei_Opti/KaiseiOpti-Bold.ttf",
+        "writeStamp": 134259580198423794
+      },
+      {
+        "bytes": 12300,
+        "exists": true,
+        "path": "Asset/Model/MyGame/オブジェクト/棺桶/Coffin.gltf",
+        "writeStamp": 134363830780911022
+      },
+      {
+        "bytes": 49798,
+        "exists": true,
+        "path": "Asset/Model/MyGame/キャラクター/ダウンロードアセット/gost/Gost2.gltf",
+        "writeStamp": 134262253193881401
+      },
+      {
+        "bytes": 75776,
+        "exists": true,
+        "path": "Asset/Model/MyGame/キャラクター/ダウンロードアセット/人/ローポリ人/Characters/SK_Dungeon_KnightFemale_01/SK_Dungeon_KnightFemale_01.gltf",
+        "writeStamp": 134287338744377357
+      },
+      {
+        "bytes": 3227916,
+        "exists": true,
+        "path": "Asset/Model/MyGame/キャラクター/ダウンロードアセット/人/ローポリ人/アニメーション/Animation_WeaponSockets.gltf",
+        "writeStamp": 134300930829370990
+      },
+      {
+        "bytes": 484200,
+        "exists": true,
+        "path": "Asset/Model/MyGame/キャラクター/ダウンロードアセット/鳥/ローポリフェニックス/LowPolyPhoneix.gltf",
+        "writeStamp": 134284747892865902
+      },
+      {
+        "bytes": 3807,
+        "exists": true,
+        "path": "Asset/Model/MyGame/建物/ダウンロードアセット/遺跡/PillarSegment_01/遺跡_3.gltf",
+        "writeStamp": 134272722489730449
+      },
+      {
+        "bytes": 2625,
+        "exists": true,
+        "path": "Asset/Model/MyGame/建物/ダウンロードアセット/遺跡/RomanRail_01/遺跡_4.gltf",
+        "writeStamp": 134272723539703870
+      },
+      {
+        "bytes": 4109,
+        "exists": true,
+        "path": "Asset/Model/MyGame/建物/ダウンロードアセット/遺跡/RuinPillar_01/遺跡_7.gltf",
+        "writeStamp": 134272725890736858
+      },
+      {
+        "bytes": 5243,
+        "exists": true,
+        "path": "Asset/Model/MyGame/建物/ダウンロードアセット/遺跡/RuinWallSegment_01/遺跡_8.gltf",
+        "writeStamp": 134272726549557077
+      },
+      {
+        "bytes": 4158087,
+        "exists": true,
+        "path": "Asset/Model/MyGame/環境/ダウンロードアセット/Village/2d/textures/T_ENV_TERRAIN_grass_01_BC.png",
+        "writeStamp": 134250224489196139
+      },
+      {
+        "bytes": 641267,
+        "exists": true,
+        "path": "Asset/Model/MyGame/環境/地形/Stage/stone.png",
+        "writeStamp": 134244063225250981
+      },
+      {
+        "bytes": 1494,
+        "exists": true,
+        "path": "Asset/Model/新規追加/Key/Key.gltf",
+        "writeStamp": 134334773998207273
+      },
+      {
+        "bytes": 11174,
+        "exists": true,
+        "path": "Asset/Model/新規追加/Solar/gltf/Solar.gltf",
+        "writeStamp": 134333029183831624
+      },
+      {
+        "bytes": 2818,
+        "exists": true,
+        "path": "Asset/Model/新規追加/Stage/2/Stage候補.gltf",
+        "writeStamp": 134363808237114304
+      },
+      {
+        "bytes": 4746,
+        "exists": true,
+        "path": "Asset/Model/新規追加/植物/木/木.gltf",
+        "writeStamp": 134346918650415301
+      },
+      {
+        "bytes": 1798,
+        "exists": true,
+        "path": "Asset/Model/新規追加/植物/枯れ木/Old_Wood.gltf",
+        "writeStamp": 134350441006730759
+      },
+      {
+        "bytes": 17422,
+        "exists": true,
+        "path": "Asset/Model/新規追加/植物/苗/苗.gltf",
+        "writeStamp": 134346920089928877
+      },
+      {
+        "bytes": 24779486,
+        "exists": true,
+        "path": "Asset/Sound/BGM/Stage/Peritune_Glistening_Ripples/Peritune_Glistening_Ripples.wav",
+        "writeStamp": 134321806054136564
+      },
+      {
+        "bytes": 0,
+        "exists": false,
+        "path": "Asset/Sound/SE/Player/Hit.wav",
+        "writeStamp": 0
+      },
+      {
+        "bytes": 276558,
+        "exists": true,
+        "path": "Asset/Sound/SE/クリア着地音/universfield-ground-impact-352053.wav",
+        "writeStamp": 134321806059703637
+      },
+      {
+        "bytes": 860030,
+        "exists": true,
+        "path": "Asset/Sound/SE/ゴール/達成.wav",
+        "writeStamp": 134321806059888934
+      },
+      {
+        "bytes": 203118,
+        "exists": true,
+        "path": "Asset/Sound/SE/ボタン/決定/決定ボタンを押す31.wav",
+        "writeStamp": 134321806060044293
+      },
+      {
+        "bytes": 12392,
+        "exists": true,
+        "path": "Asset/Sound/SE/時間操作/time_dial_tick.wav",
+        "writeStamp": 134355031450348404
+      },
+      {
+        "bytes": 141164,
+        "exists": true,
+        "path": "Asset/Sound/SE/時間操作/time_forward_start.wav",
+        "writeStamp": 134355031449745151
+      },
+      {
+        "bytes": 352844,
+        "exists": true,
+        "path": "Asset/Sound/SE/時間操作/time_loop_forward.wav",
+        "writeStamp": 134355031451238717
+      },
+      {
+        "bytes": 679184,
+        "exists": true,
+        "path": "Asset/Sound/SE/時間操作/time_loop_pause.wav",
+        "writeStamp": 134355031451590426
+      },
+      {
+        "bytes": 352844,
+        "exists": true,
+        "path": "Asset/Sound/SE/時間操作/time_loop_rewind.wav",
+        "writeStamp": 134355031450805192
+      },
+      {
+        "bytes": 123520,
+        "exists": true,
+        "path": "Asset/Sound/SE/時間操作/time_resume.wav",
+        "writeStamp": 134355031450332368
+      },
+      {
+        "bytes": 176444,
+        "exists": true,
+        "path": "Asset/Sound/SE/時間操作/time_rewind_start.wav",
+        "writeStamp": 134355031449556419
+      },
+      {
+        "bytes": 282284,
+        "exists": true,
+        "path": "Asset/Sound/SE/時間操作/time_stop.wav",
+        "writeStamp": 134355031450175145
+      },
+      {
+        "bytes": 379,
+        "exists": true,
+        "path": "Asset/Texture/MyGame/Effect/DeviceLinkBeam.png",
+        "writeStamp": 134335625478663189
+      },
+      {
+        "bytes": 261820,
+        "exists": true,
+        "path": "Asset/Texture/MyGame/TimeControl/auto_fast_forward_overlay.png",
+        "writeStamp": 134320992108221592
+      },
+      {
+        "bytes": 267727,
+        "exists": true,
+        "path": "Asset/Texture/MyGame/TimeControl/auto_rewind_overlay.png",
+        "writeStamp": 134320992108136826
+      },
+      {
+        "bytes": 273283,
+        "exists": true,
+        "path": "Asset/Texture/MyGame/TimeControl/time_dial_frame.png",
+        "writeStamp": 134281364276341826
+      },
+      {
+        "bytes": 1096,
+        "exists": true,
+        "path": "Asset/Texture/MyGame/TimeControl/time_gauge_fill.png",
+        "writeStamp": 134321679348791594
+      },
+      {
+        "bytes": 1186,
+        "exists": true,
+        "path": "Asset/Texture/MyGame/TimeControl/time_gauge_fill_depleted.png",
+        "writeStamp": 134321679348925653
+      },
+      {
+        "bytes": 4192,
+        "exists": true,
+        "path": "Asset/Texture/MyGame/TimeControl/time_gauge_frame.png",
+        "writeStamp": 134321679348851267
+      },
+      {
+        "bytes": 1796,
+        "exists": true,
+        "path": "Asset/Texture/MyGame/TimeControl/time_gauge_icon.png",
+        "writeStamp": 134321679348909741
+      },
+      {
+        "bytes": 620,
+        "exists": true,
+        "path": "Asset/Texture/MyGame/TimeControl/time_gauge_lock.png",
+        "writeStamp": 134321679348742803
+      },
+      {
+        "bytes": 29994,
+        "exists": true,
+        "path": "Asset/Texture/MyGame/UI/Transformation/Form_Bird.png",
+        "writeStamp": 134289321882907722
+      },
+      {
+        "bytes": 23298,
+        "exists": true,
+        "path": "Asset/Texture/MyGame/UI/Transformation/Form_Ghost.png",
+        "writeStamp": 134289321882811453
+      },
+      {
+        "bytes": 95101,
+        "exists": true,
+        "path": "Asset/Texture/MyGame/UI/Transformation/Form_Human.png",
+        "writeStamp": 134289321882860926
+      },
+      {
+        "bytes": 535793,
+        "exists": true,
+        "path": "Asset/Texture/MyGame/UI/Transformation/TransformationWheel.png",
+        "writeStamp": 134289321882993085
+      },
+      {
+        "bytes": 391938,
+        "exists": true,
+        "path": "Asset/Texture/MyGame/追加分/鎖.png",
+        "writeStamp": 134328015165157532
+      }
+    ],
+    "format": "Project1 Asset Meta",
+    "guid": "e4ea12e6cb655c850424191fcc76e60e",
+    "source": "Data/Stage/scn_Stage3-2.json",
+    "sourceBytes": 348395,
+    "sourceExists": true,
+    "sourceWriteStamp": 134369893045562528,
+    "type": "scene",
+    "version": 1
+  },
+  "compiledBinary": "Data/Stage/scn_Stage3-2.scene.bin",
+  "componentCount": 114,
+  "componentTypeCount": 26,
+  "entityCount": 36,
+  "format": "Project1 Scene Runtime Cache",
+  "note": "JSON is authoritative. Delete this file or .scene.bin at any time; it will be rebuilt automatically.",
+  "source": "Data/Stage/scn_Stage3-2.json",
+  "sourceBytes": 348395,
+  "sourceHashFnv1a64": "4d7a0e49f08ab954",
+  "sourceWriteStamp": 134369893045562528,
+  "uniqueComponentPayloads": 83,
+  "validation": "fast=size+writeStamp; fallback=full FNV1a64 only when source timestamp changes",
+  "version": 3
+}

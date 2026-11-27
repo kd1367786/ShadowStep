@@ -1,0 +1,245 @@
+{
+ "asset": {
+  "version": "2.0",
+  "generator": "make_space_rocks.py"
+ },
+ "scene": 0,
+ "scenes": [
+  {
+   "nodes": [
+    0
+   ]
+  }
+ ],
+ "nodes": [
+  {
+   "name": "Rock_2",
+   "mesh": 0
+  }
+ ],
+ "meshes": [
+  {
+   "name": "Rock_2",
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 0,
+      "NORMAL": 1
+     },
+     "indices": 2,
+     "material": 0
+    },
+    {
+     "attributes": {
+      "POSITION": 3,
+      "NORMAL": 4
+     },
+     "indices": 5,
+     "material": 1
+    },
+    {
+     "attributes": {
+      "POSITION": 6,
+      "NORMAL": 7
+     },
+     "indices": 8,
+     "material": 2
+    }
+   ]
+  }
+ ],
+ "materials": [
+  {
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.17,
+     0.145,
+     0.19,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.92
+   },
+   "name": "SpaceRock_Rock"
+  },
+  {
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.085,
+     0.075,
+     0.11,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.95
+   },
+   "name": "SpaceRock_RockDark"
+  },
+  {
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.55,
+     0.35,
+     1.0,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.15
+   },
+   "emissiveFactor": [
+    1.6,
+    0.8,
+    3.0
+   ],
+   "name": "SpaceRock_Crystal"
+  }
+ ],
+ "buffers": [
+  {
+   "uri": "Rock_2.bin",
+   "byteLength": 28560
+  }
+ ],
+ "bufferViews": [
+  {
+   "buffer": 0,
+   "byteOffset": 0,
+   "byteLength": 8244,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 8244,
+   "byteLength": 8244,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 16488,
+   "byteLength": 2748,
+   "target": 34963
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 19236,
+   "byteLength": 3276,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 22512,
+   "byteLength": 3276,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 25788,
+   "byteLength": 1092,
+   "target": 34963
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 26880,
+   "byteLength": 720,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 27600,
+   "byteLength": 720,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 28320,
+   "byteLength": 240,
+   "target": 34963
+  }
+ ],
+ "accessors": [
+  {
+   "bufferView": 0,
+   "componentType": 5126,
+   "count": 687,
+   "type": "VEC3",
+   "min": [
+    -1.266184706829658,
+    -0.6839163876497247,
+    -1.3573350215982614
+   ],
+   "max": [
+    1.0306766269898633,
+    0.46879137866815584,
+    1.2373024691986663
+   ]
+  },
+  {
+   "bufferView": 1,
+   "componentType": 5126,
+   "count": 687,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 2,
+   "componentType": 5125,
+   "count": 687,
+   "type": "SCALAR"
+  },
+  {
+   "bufferView": 3,
+   "componentType": 5126,
+   "count": 273,
+   "type": "VEC3",
+   "min": [
+    -1.266184706829658,
+    -0.6839163876497247,
+    -1.3573350215982614
+   ],
+   "max": [
+    1.0306766269898633,
+    0.46879137866815584,
+    1.2373024691986663
+   ]
+  },
+  {
+   "bufferView": 4,
+   "componentType": 5126,
+   "count": 273,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 5,
+   "componentType": 5125,
+   "count": 273,
+   "type": "SCALAR"
+  },
+  {
+   "bufferView": 6,
+   "componentType": 5126,
+   "count": 60,
+   "type": "VEC3",
+   "min": [
+    -0.6555256538768619,
+    -0.7555862835764036,
+    -1.9406535976598036
+   ],
+   "max": [
+    1.055598615293685,
+    0.6321171734162375,
+    1.1712781782976744
+   ]
+  },
+  {
+   "bufferView": 7,
+   "componentType": 5126,
+   "count": 60,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 8,
+   "componentType": 5125,
+   "count": 60,
+   "type": "SCALAR"
+  }
+ ]
+}

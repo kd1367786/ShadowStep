@@ -1,0 +1,110 @@
+{
+  "assetMeta": {
+    "caches": {
+      "animation-import": {
+        "cacheBytes": 42,
+        "cacheWriteStamp": 134402250454440092,
+        "path": "AssetCache/AnimationImportCache/e56b8b8b1aef3a835c6e62b41e880483.animcache",
+        "sourceBytes": 1576,
+        "sourceWriteStamp": 134363829806284653,
+        "validationDependencies": [
+          {
+            "bytes": 5112,
+            "exists": true,
+            "path": "Asset/Model/MyGame/エフェクト/GoalFx/Fx_Orb.bin",
+            "writeStamp": 134363829806251196
+          },
+          {
+            "bytes": 9312,
+            "exists": true,
+            "path": "Asset/Model/MyGame/エフェクト/GoalFx/Fx_Ring.bin",
+            "writeStamp": 134363829806261215
+          },
+          {
+            "bytes": 672,
+            "exists": true,
+            "path": "Asset/Model/MyGame/エフェクト/GoalFx/Fx_Shard.bin",
+            "writeStamp": 134363829806231195
+          },
+          {
+            "bytes": 3024,
+            "exists": true,
+            "path": "Asset/Model/MyGame/エフェクト/GoalFx/Fx_Streak.bin",
+            "writeStamp": 134363829806284653
+          }
+        ],
+        "validationToken": "6d8700678e1ccec8",
+        "version": 1
+      },
+      "model-cpu": {
+        "cacheBytes": 11286,
+        "cacheWriteStamp": 134402250454535176,
+        "path": "AssetCache/ModelCpuCache/e56b8b8b1aef3a835c6e62b41e880483.modelcpu",
+        "sourceBytes": 1576,
+        "sourceWriteStamp": 134363829806284653,
+        "validationDependencies": [
+          {
+            "bytes": 5112,
+            "exists": true,
+            "path": "Asset/Model/MyGame/エフェクト/GoalFx/Fx_Orb.bin",
+            "writeStamp": 134363829806251196
+          },
+          {
+            "bytes": 9312,
+            "exists": true,
+            "path": "Asset/Model/MyGame/エフェクト/GoalFx/Fx_Ring.bin",
+            "writeStamp": 134363829806261215
+          },
+          {
+            "bytes": 672,
+            "exists": true,
+            "path": "Asset/Model/MyGame/エフェクト/GoalFx/Fx_Shard.bin",
+            "writeStamp": 134363829806231195
+          },
+          {
+            "bytes": 3024,
+            "exists": true,
+            "path": "Asset/Model/MyGame/エフェクト/GoalFx/Fx_Streak.bin",
+            "writeStamp": 134363829806284653
+          }
+        ],
+        "validationToken": "6d8700678e1ccec8",
+        "version": 3
+      }
+    },
+    "dependencies": [
+      {
+        "bytes": 5112,
+        "exists": true,
+        "path": "Asset/Model/MyGame/エフェクト/GoalFx/Fx_Orb.bin",
+        "writeStamp": 134363829806251196
+      },
+      {
+        "bytes": 9312,
+        "exists": true,
+        "path": "Asset/Model/MyGame/エフェクト/GoalFx/Fx_Ring.bin",
+        "writeStamp": 134363829806261215
+      },
+      {
+        "bytes": 672,
+        "exists": true,
+        "path": "Asset/Model/MyGame/エフェクト/GoalFx/Fx_Shard.bin",
+        "writeStamp": 134363829806231195
+      },
+      {
+        "bytes": 3024,
+        "exists": true,
+        "path": "Asset/Model/MyGame/エフェクト/GoalFx/Fx_Streak.bin",
+        "writeStamp": 134363829806284653
+      }
+    ],
+    "format": "Project1 Asset Meta",
+    "guid": "e56b8b8b1aef3a835c6e62b41e880483",
+    "source": "Asset/Model/MyGame/エフェクト/GoalFx/Fx_Streak_White.gltf",
+    "sourceBytes": 1576,
+    "sourceExists": true,
+    "sourceWriteStamp": 134363829806284653,
+    "type": "model",
+    "version": 1
+  }
+}

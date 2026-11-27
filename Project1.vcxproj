@@ -1,0 +1,287 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003" DefaultTargets="Build">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <PreferredToolArchitecture>x64</PreferredToolArchitecture>
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{9db19292-3426-4e86-a03b-78ab36195413}</ProjectGuid>
+    <RootNamespace>Project1</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <WholeProgramOptimization>false</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+    <LocalDebuggerWorkingDirectory>$(ProjectDir)</LocalDebuggerWorkingDirectory>
+    <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="Shared">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(SolutionDir)' == '' or '$(SolutionDir)' == '*Undefined*'">
+    <SolutionDir>$(ProjectDir)</SolutionDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <OutDir>$(ProjectDir)x64\$(Configuration)\</OutDir>
+    <IntDir>$(ProjectDir)obj\$(Platform)\$(Configuration)\</IntDir>
+    <TargetName>Project1</TargetName>
+    <LocalDebuggerWorkingDirectory>$(ProjectDir)</LocalDebuggerWorkingDirectory>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <OutDir>$(ProjectDir)x64\$(Configuration)\</OutDir>
+    <IntDir>$(ProjectDir)obj\$(Platform)\$(Configuration)\</IntDir>
+    <TargetName>Project1</TargetName>
+    <LocalDebuggerWorkingDirectory>$(ProjectDir)</LocalDebuggerWorkingDirectory>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <WarningLevel>Level4</WarningLevel>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>IMGUI_API=__declspec(dllimport);IMGUI_IMPL_API=__declspec(dllimport);WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+    <FxCompile>
+      <ShaderType>
+      </ShaderType>
+    </FxCompile>
+    <FxCompile>
+      <ShaderModel>5.0</ShaderModel>
+      <ObjectFileOutput>
+      </ObjectFileOutput>
+      <HeaderFileOutput>%(RelativeDir)\%(Filename).shaderInc</HeaderFileOutput>
+      <VariableName>compiledBuffer</VariableName>
+      <EnableDebuggingInformation>true</EnableDebuggingInformation>
+    </FxCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <WarningLevel>Level4</WarningLevel>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>IMGUI_API=__declspec(dllimport);IMGUI_IMPL_API=__declspec(dllimport);WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+    <FxCompile>
+      <ShaderType>
+      </ShaderType>
+    </FxCompile>
+    <FxCompile>
+      <ShaderModel>5.0</ShaderModel>
+      <ObjectFileOutput>
+      </ObjectFileOutput>
+      <HeaderFileOutput>%(RelativeDir)\%(Filename).shaderInc</HeaderFileOutput>
+      <VariableName>compiledBuffer</VariableName>
+      <EnableDebuggingInformation>true</EnableDebuggingInformation>
+    </FxCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <WarningLevel>Level4</WarningLevel>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>IMGUI_API=__declspec(dllimport);IMGUI_IMPL_API=__declspec(dllimport);_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <AdditionalIncludeDirectories>..\MyLibrary\FSR\include;..\MyLibrary\Streamline\include;..\MyLibrary\magic_enum;..\MyLibrary\Effekseer\Inc;..\MyLibrary\imgui;..\MyLibrary\tinygltf\;..\MyLibrary\DirectXTex\DirectXTex;..\MyLibrary\DirectXTK12\Inc;EngineCore\Scr;Scr;.\;..\MyLibrary\Bullet\bullet\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>Pch.h</PrecompiledHeaderFile>
+      <ForcedIncludeFiles>Pch.h;%(ForcedIncludeFiles)</ForcedIncludeFiles>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>$(ProjectDir)x64\$(Configuration);$(SolutionDir)x64\$(Configuration);..\MyLibrary\FSR\lib\$(Configuration);..\MyLibrary\Streamline\lib\$(Platform);..\MyLibrary\Effekseer\Lib\$(Platform)\$(Configuration);..\MyLibrary\DirectXTex\Lib\$(Platform)\$(Configuration);..\MyLibrary\DirectXTK12\Lib\$(Platform)\$(Configuration);..\MyLibrary\Bullet\Bullet3Common\$(Configuration);..\MyLibrary\Bullet\BulletCollision\$(Configuration);..\MyLibrary\Bullet\BulletDynamics\$(Configuration);..\MyLibrary\Bullet\BulletInverseDynamics\$(Configuration);..\MyLibrary\Bullet\BulletSoftBody\$(Configuration);..\MyLibrary\Bullet\LinearMath\$(Configuration)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+    <FxCompile>
+      <ShaderType>
+      </ShaderType>
+    </FxCompile>
+    <FxCompile>
+      <ShaderModel>5.0</ShaderModel>
+      <ObjectFileOutput>
+      </ObjectFileOutput>
+      <HeaderFileOutput>%(RelativeDir)\%(Filename).shaderInc</HeaderFileOutput>
+      <VariableName>compiledBuffer</VariableName>
+      <EnableDebuggingInformation>true</EnableDebuggingInformation>
+    </FxCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <WarningLevel>Level4</WarningLevel>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>
+      </SDLCheck>
+      <PreprocessorDefinitions>IMGUI_API=__declspec(dllimport);IMGUI_IMPL_API=__declspec(dllimport);_DEBUG;DEBUG;PROJECT1_RELEASE_EDITOR=1;PROJECT1_RELEASE_DIRECT_DEBUG_LIKE=1;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalIncludeDirectories>..\MyLibrary\FSR\include;..\MyLibrary\magic_enum;..\MyLibrary\Effekseer\Inc;..\MyLibrary\imgui;..\MyLibrary\tinygltf\;..\MyLibrary\DirectXTex\DirectXTex;..\MyLibrary\DirectXTK12\Inc;EngineCore\Scr;Scr;.\;..\MyLibrary\Bullet\bullet\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>Pch.h</PrecompiledHeaderFile>
+      <ForcedIncludeFiles>Pch.h;%(ForcedIncludeFiles)</ForcedIncludeFiles>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <InlineFunctionExpansion>AnySuitable</InlineFunctionExpansion>
+      <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
+      <OmitFramePointers>false</OmitFramePointers>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <StringPooling>true</StringPooling>
+      <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
+      <RuntimeTypeInfo>true</RuntimeTypeInfo>
+      <Optimization>MaxSpeed</Optimization>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+      <SupportJustMyCode>false</SupportJustMyCode>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>$(ProjectDir)x64\$(Configuration);$(SolutionDir)x64\$(Configuration);..\MyLibrary\FSR\lib\Debug;..\MyLibrary\Streamline\lib\$(Platform);..\MyLibrary\Effekseer\Lib\$(Platform)\Debug;..\MyLibrary\DirectXTex\Lib\$(Platform)\Debug;..\MyLibrary\DirectXTK12\Lib\$(Platform)\Debug;..\MyLibrary\Bullet\Bullet3Common\Debug;..\MyLibrary\Bullet\BulletCollision\Debug;..\MyLibrary\Bullet\BulletDynamics\Debug;..\MyLibrary\Bullet\BulletInverseDynamics\Debug;..\MyLibrary\Bullet\BulletSoftBody\Debug;..\MyLibrary\Bullet\LinearMath\Debug;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+    <FxCompile>
+      <ShaderType>
+      </ShaderType>
+    </FxCompile>
+    <FxCompile>
+      <ShaderModel>5.0</ShaderModel>
+      <ObjectFileOutput>
+      </ObjectFileOutput>
+      <HeaderFileOutput>%(RelativeDir)\%(Filename).shaderInc</HeaderFileOutput>
+      <VariableName>compiledBuffer</VariableName>
+      <EnableDebuggingInformation>true</EnableDebuggingInformation>
+    </FxCompile>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="Scr\Application\Debug\GameplayDebugHotkeys.cpp" />
+    <ClCompile Include="Scr\Application\Application.cpp" />
+    <ClCompile Include="Scr\Application\Benchmark\AppBenchmark.cpp" />
+    <ClCompile Include="Scr\Application\WinMain.cpp" />
+    <ClCompile Include="Scr\Pch.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Scr\ProjectConfig\ProjectSettings.h" />
+    <ClInclude Include="Scr\Application\Debug\GameplayDebugHotkeys.h" />
+    <ClInclude Include="Scr\Application\Application.h" />
+    <ClInclude Include="Scr\Application\ApplicationConfig.h" />
+    <ClInclude Include="Scr\Application\Benchmark\AppBenchmark.h" />
+    <ClInclude Include="Scr\Pch.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="HotReloadSamplePlugin\HotReloadSamplePlugin.vcxproj">
+      <Project>{A0F35678-8528-4C2F-9F18-84AF3E8FDBD1}</Project>
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+      <LinkLibraryDependencies>false</LinkLibraryDependencies>
+      <UseLibraryDependencyInputs>false</UseLibraryDependencyInputs>
+    </ProjectReference>
+    <ProjectReference Include="EngineCore\EngineCore.vcxproj">
+      <Project>{E20F0FDD-073C-4F8E-8378-B80E4479631F}</Project>
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+      <LinkLibraryDependencies>true</LinkLibraryDependencies>
+      <UseLibraryDependencyInputs>false</UseLibraryDependencyInputs>
+    </ProjectReference>
+  </ItemGroup>
+  <PropertyGroup Label="Project1D3D12AgilitySdk">
+    <Project1D3D12AgilitySdkPackageVersion>1.619.3</Project1D3D12AgilitySdkPackageVersion>
+    <Project1D3D12AgilitySdkRoot Condition="'$(Project1D3D12AgilitySdkRoot)' == '' and '$(PkgMicrosoft_Direct3D_D3D12)' != '' and Exists('$(PkgMicrosoft_Direct3D_D3D12)\build\native\bin\$(Platform)\D3D12Core.dll')">$(PkgMicrosoft_Direct3D_D3D12)</Project1D3D12AgilitySdkRoot>
+    <Project1D3D12AgilitySdkRoot Condition="'$(Project1D3D12AgilitySdkRoot)' == '' and Exists('$(SolutionDir)packages\Microsoft.Direct3D.D3D12.$(Project1D3D12AgilitySdkPackageVersion)\build\native\bin\$(Platform)\D3D12Core.dll')">$(SolutionDir)packages\Microsoft.Direct3D.D3D12.$(Project1D3D12AgilitySdkPackageVersion)</Project1D3D12AgilitySdkRoot>
+    <Project1D3D12AgilitySdkRoot Condition="'$(Project1D3D12AgilitySdkRoot)' == '' and Exists('$(ProjectDir)..\packages\Microsoft.Direct3D.D3D12.$(Project1D3D12AgilitySdkPackageVersion)\build\native\bin\$(Platform)\D3D12Core.dll')">$(ProjectDir)..\packages\Microsoft.Direct3D.D3D12.$(Project1D3D12AgilitySdkPackageVersion)</Project1D3D12AgilitySdkRoot>
+    <Project1D3D12AgilitySdkRoot Condition="'$(Project1D3D12AgilitySdkRoot)' == '' and '$(NuGetPackageRoot)' != '' and Exists('$(NuGetPackageRoot)microsoft.direct3d.d3d12\$(Project1D3D12AgilitySdkPackageVersion)\build\native\bin\$(Platform)\D3D12Core.dll')">$(NuGetPackageRoot)microsoft.direct3d.d3d12\$(Project1D3D12AgilitySdkPackageVersion)</Project1D3D12AgilitySdkRoot>
+    <Project1D3D12AgilitySdkRoot Condition="'$(Project1D3D12AgilitySdkRoot)' == '' and Exists('$(UserProfile)\.nuget\packages\microsoft.direct3d.d3d12\$(Project1D3D12AgilitySdkPackageVersion)\build\native\bin\$(Platform)\D3D12Core.dll')">$(UserProfile)\.nuget\packages\microsoft.direct3d.d3d12\$(Project1D3D12AgilitySdkPackageVersion)</Project1D3D12AgilitySdkRoot>
+    <Project1D3D12AgilitySdkBinDir Condition="'$(Project1D3D12AgilitySdkRoot)' != ''">$(Project1D3D12AgilitySdkRoot)\build\native\bin\$(Platform)</Project1D3D12AgilitySdkBinDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="Scr\ProjectConfig\ProjectSceneIds.inl" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <Target Name="Project1PrepareReleaseDirectRun" BeforeTargets="Build" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <Delete Files="$(OutDir)HotReloadSamplePlugin.hotreload.*.dll" ContinueOnError="true" />
+    <Delete Files="$(OutDir)HotReloadSamplePlugin.hotreload.*.pdb" ContinueOnError="true" />
+    <Delete Files="$(OutDir)HotReloadSamplePlugin.hotreload.*.ilk" ContinueOnError="true" />
+  </Target>
+  <Target Name="Project1CopyD3D12AgilitySdkBinaries" AfterTargets="Build" Condition="'$(Platform)' == 'x64' and '$(Project1D3D12AgilitySdkBinDir)' != '' and Exists('$(Project1D3D12AgilitySdkBinDir)\D3D12Core.dll')">
+    <MakeDir Directories="$(OutDir)D3D12" />
+    <ItemGroup>
+      <Project1D3D12AgilityRuntime Include="$(Project1D3D12AgilitySdkBinDir)\D3D12Core.dll" />
+      <Project1D3D12AgilityRuntime Include="$(Project1D3D12AgilitySdkBinDir)\d3d12SDKLayers.dll" Condition="Exists('$(Project1D3D12AgilitySdkBinDir)\d3d12SDKLayers.dll')" />
+    </ItemGroup>
+    <Copy SourceFiles="@(Project1D3D12AgilityRuntime)" DestinationFolder="$(OutDir)D3D12" SkipUnchangedFiles="false" />
+  </Target>
+  <Target Name="Project1VerifyReleaseDirectRunFiles" AfterTargets="Build" DependsOnTargets="Project1CopyD3D12AgilitySdkBinaries" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <Error Condition="!Exists('$(OutDir)EngineCore.dll')" Text="Release direct run failed: $(OutDir)EngineCore.dll is missing. Build Project1 so EngineCore is rebuilt first." />
+    <Error Condition="!Exists('$(OutDir)HotReloadSamplePlugin.dll')" Text="Release direct run failed: $(OutDir)HotReloadSamplePlugin.dll is missing. Build Project1 so HotReloadSamplePlugin is rebuilt first." />
+    <Error Condition="!Exists('$(OutDir)D3D12\D3D12Core.dll')" Text="Release direct run failed: $(OutDir)D3D12\D3D12Core.dll is missing. Restore Microsoft.Direct3D.D3D12 1.619.3." />
+  </Target>
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

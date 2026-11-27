@@ -1,0 +1,47 @@
+#pragma once
+
+#include <memory>
+
+#include "Framework/ECS/ECSWorld.h"
+#include "Framework/Shader/ShaderPhase.h"
+#include "Framework/HotReload/HotReloadPluginAPI.h"
+
+namespace ECS
+{
+	// 空間に漂う光の粒と、プレイヤーの軌跡。
+	//
+	// プレイヤーのまわりの箱の中に光の粒を浮かべる。箱はプレイヤーに付いて動き、
+	// 箱から出た粒は反対側へ回り込むので、どこまで歩いても粒が尽きない。
+	// 粒はワールドに止まっているので、動くと手前の粒ほど速く流れ（視差）、3Dの奥行きが出る。
+	//
+	// プレイヤーが近くを通ると粒は押しのけられ、走った向きへ引きずられて、明るく光る。
+	// 走ると足元に光の軌跡、跳ぶと足元に光の輪、着地すると地面に光が広がる。
+	// これらの光は舞い上がった後、空中にふわふわ漂いながら消える（設定で従来の落ちる光にも戻せる）。
+	// 時間操作にも反応する（早送りで速く流れ、巻き戻しで逆へ流れ、停止で止まる）。
+	//
+	// 描くのは sys_GimmickFx と同じ Sprite2D パス。壁や床の裏の粒はレイで調べて消す。
+	// cmp_Player がいるシーンの Play 中だけ出る。
+	class sys_AmbientMotes final : public ISystem
+	{
+	public:
+		sys_AmbientMotes();
+		~sys_AmbientMotes() override;
+
+		SystemPhaseMask GetPhaseMask() const override
+		{
+			return PhaseBit(SystemPhase::PreDraw) |
+				PhaseBit(SystemPhase::Sprite2D) |
+				PhaseBit(SystemPhase::ExportToEditor);
+		}
+
+		void PreDraw(World& world) override;
+		void DrawSprite2D(World& world) override;
+		void ExportToEditor(World& world) override;
+
+	private:
+		class Impl;
+		std::unique_ptr<Impl> m_impl;
+	};
+}
+
+void Register_sys_AmbientMotes(HotReload::HostContext& host, HotReload::SceneContext& scene);

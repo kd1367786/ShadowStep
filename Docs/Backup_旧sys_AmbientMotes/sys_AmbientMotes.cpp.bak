@@ -1,0 +1,1258 @@
+#include "Pch.h"
+#include "Scr/Game/Stage/sys_AmbientMotes.h"
+#include "Framework/Core/ExceptionDiagnostics.h"
+#include "Scr/Game/Shared/GameUpdateLimits.h"
+
+#include "Framework/Platform/Win32PathUtils.h"
+#include "Framework/Shader/SpriteShader/Sprite2DCanvas.h"
+
+#include "Scr/Game/Player/cmp_Player.h"
+#include "Scr/Game/Presentation/PresentationRuntime.h"
+#include "Scr/Common/Physics/sys_PhysicsCollider.h"
+#include "Framework/Runtime/GamePauseState.h"
+#include "Framework/Runtime/EditorRuntimeState.h"
+#include "Framework/ECS/Components/Move/TransformComponent.h"
+
+namespace
+{
+	using DirectX::XMFLOAT2;
+	using DirectX::XMFLOAT3;
+	using DirectX::XMFLOAT4;
+
+	// 粒の数の上限（設定の上限と揃える）。
+	constexpr int kMaxMotes = 1200;
+	// 軌跡・輪の粒の上限。超えたら古い粒から消す。
+	// 漂う光は従来の2倍ほど長く残るので、走り続けても先に出た光が途切れないよう多めにしてある。
+	constexpr size_t kMaxSparks = 1000;
+	// 1フレームで遮蔽を調べる粒の数。全部の粒を数フレームかけて順に調べる。
+	constexpr int kOcclusionRaysPerFrame = 48;
+	// 1フレームで当たり判定に使うレイの上限（軌跡の光 + かき回されて速く動いている粒）。
+	constexpr int kCollisionRaysPerFrame = 384;
+	// 当たり判定で壁や床から浮かせる距離。
+	constexpr float kSurfaceLift = 0.02f;
+	// プレイヤーの胸の高さ。粒を押しのける中心。
+	constexpr float kChestHeight = 0.9f;
+	// 1フレームでこれより大きく動いたら、ワープ（リスタート・チェックポイント）とみなす。
+	constexpr float kTeleportDistance = 3.0f;
+
+	const char* kGlowTexturePath = "Asset/Texture/MyGame/Effect/Fx2D_Glow.png";
+
+	// ---- 空中に漂う光 ----
+	// 出た瞬間の勢いをこの割合まで落とす。勢いよく飛び出して急に止まる「噴き出し」に見せず、
+	// 体からふわっと離れていくように見せる。
+	constexpr float kFloatLaunchScale = 0.35f;
+	// 空気の流れ（そよ風）の速さ（m/秒）と、場所・時間による変わり方。
+	// 近くの粒は同じ向きへ流れ、少し離れると別の向きへ渦を巻くので、群れで漂って見える。
+	constexpr float kBreezeSpeed = 0.22f;
+	constexpr float kBreezeVerticalSpeed = 0.07f;
+	constexpr float kBreezeSpatialFreq = 0.45f;   // 1/m
+	constexpr float kBreezeTemporalFreq = 0.18f;  // 1/秒
+	// 漂う光の現れ方・消え方（寿命に対する割合）。ゆっくり灯って、最後に溶けるように消える。
+	constexpr float kFloatFadeIn = 0.15f;
+	constexpr float kFloatFadeOutStart = 0.55f;
+
+	// 色は4色に絞る。宇宙背景の星雲（青紫）に、金と水色が映える。
+	const XMFLOAT3 kPalette[] = {
+		XMFLOAT3(1.00f, 0.80f, 0.46f), // 金
+		XMFLOAT3(0.52f, 0.88f, 1.00f), // 水色
+		XMFLOAT3(0.78f, 0.62f, 1.00f), // 藤色
+		XMFLOAT3(1.00f, 0.62f, 0.78f), // 桃
+	};
+	// 粒の色の出やすさ（合計1）。金と水色を主役にする。
+	constexpr float kPaletteWeights[] = { 0.42f, 0.34f, 0.14f, 0.10f };
+	constexpr int kPaletteCount = static_cast<int>(sizeof(kPalette) / sizeof(kPalette[0]));
+
+	struct Settings
+	{
+		bool enabled = true;
+		int count = 520;
+		float fieldRadius = 16.0f;   // 粒を浮かべる箱の横の半分（m）
+		float fieldHeight = 7.0f;    // 箱の縦の半分（m）
+		float sizeScale = 1.0f;
+		float brightness = 1.0f;
+		float interaction = 1.0f;    // プレイヤーが粒を押しのける強さ
+		float interactionRadius = 2.8f;
+		bool trail = true;           // 走った軌跡・跳んだ時と着地の光
+		// 軌跡の光を空中に漂わせる。OFFなら従来どおり弧を描いて落ち、床で跳ねる。
+		bool floatingTrail = true;
+		float floatLifeScale = 1.0f; // 漂う時間の倍率
+		float floatSway = 1.0f;      // ゆらゆら揺れる強さの倍率
+		float floatBreeze = 1.0f;    // そよ風に流される強さの倍率
+		// ゴーストの体から、霊気の淡い光が立ちのぼる。滑空中は多めに出る。
+		bool ghostWisps = true;
+		float ghostWispRate = 1.0f;  // 出る量の倍率
+		bool timeReact = true;       // 時間操作で流れを変える
+		bool occlusion = true;       // 壁や床の裏の粒を消す
+	};
+
+	Settings& GetSettings()
+	{
+		static Settings settings;
+		return settings;
+	}
+
+	float Saturate(float v)
+	{
+		return std::isfinite(v) ? std::clamp(v, 0.0f, 1.0f) : 0.0f;
+	}
+
+	float SmoothStep(float edge0, float edge1, float x)
+	{
+		const float t = Saturate((x - edge0) / (edge1 - edge0));
+		return t * t * (3.0f - 2.0f * t);
+	}
+
+	XMFLOAT3 Add(const XMFLOAT3& a, const XMFLOAT3& b) { return XMFLOAT3(a.x + b.x, a.y + b.y, a.z + b.z); }
+	XMFLOAT3 Sub(const XMFLOAT3& a, const XMFLOAT3& b) { return XMFLOAT3(a.x - b.x, a.y - b.y, a.z - b.z); }
+	XMFLOAT3 Scale(const XMFLOAT3& a, float s) { return XMFLOAT3(a.x * s, a.y * s, a.z * s); }
+	float Length(const XMFLOAT3& a) { return std::sqrt(a.x * a.x + a.y * a.y + a.z * a.z); }
+
+	XMFLOAT3 LerpColor(const XMFLOAT3& a, const XMFLOAT3& b, float t)
+	{
+		t = Saturate(t);
+		return XMFLOAT3(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t);
+	}
+
+	bool ShouldRunGameSimulationSafe()
+	{
+		try
+		{
+			return EditorRuntimeState::ShouldRunGameSimulation();
+		}
+		catch (...)
+		{
+			return false;
+		}
+	}
+
+	float RealDeltaSeconds()
+	{
+		float dt = 1.0f / 60.0f;
+		try { dt = static_cast<float>(FpsCounter::Instance().GetDeltaSeconds()); }
+		catch (...)
+		{
+			static std::atomic_flag s_exceptionReported = ATOMIC_FLAG_INIT;
+			Debug::LogCaughtExceptionOnceNoThrow(s_exceptionReported, "sys_AmbientMotes", "フレーム計測値の取得（既定値を使用）");
+		}
+		if (!std::isfinite(dt) || dt < 0.0f) dt = 0.0f;
+		return (std::min)(dt, GameUpdateLimits::kMaxDeltaSeconds);
+	}
+
+	XMFLOAT3 WorldPositionOf(ECS::World& world, ECS::Entity e)
+	{
+		if (const auto* tr = world.Get<ECS::TransformComponent>(e))
+		{
+			const Math::Vector3 p = tr->world.Translation();
+			return XMFLOAT3(p.x, p.y, p.z);
+		}
+		return XMFLOAT3(0.0f, 0.0f, 0.0f);
+	}
+
+	// 箱の中に浮かぶ光の粒。home はワールドに止まった位置、offset はプレイヤーに押された分。
+	struct Mote
+	{
+		XMFLOAT3 home{};
+		XMFLOAT3 offset{};
+		XMFLOAT3 offsetVelocity{};
+		XMFLOAT3 drift{};          // ゆっくり昇っていく流れ（m/秒）
+		float radius = 0.05f;      // 光の芯の半径（m）
+		float phase = 0.0f;
+		float twinkleSpeed = 1.0f;
+		float wanderFrequency = 0.3f;
+		float wanderAmplitude = 0.1f;
+		float excite = 0.0f;       // プレイヤーにかき回された明るさ（0..1）
+		float visibility = 0.0f;   // 遮蔽を滑らかにした値（0..1）
+		bool visibleTarget = true;
+		int color = 0;
+	};
+
+	// 軌跡・輪・着地の光。ワールドの中を飛んで消える。
+	struct Spark
+	{
+		XMFLOAT3 position{};
+		XMFLOAT3 velocity{};
+		float gravity = 0.0f;  // 下向きの加速度（負なら昇る）
+		float drag = 1.0f;
+		float age = 0.0f;
+		float life = 1.0f;
+		float radius = 0.05f;
+		float restitution = 0.55f; // 跳ね返る強さ（0で止まる、1で同じ速さで跳ねる）
+		float flash = 0.0f;        // 跳ねた瞬間に明るくなる量（0..1）
+		XMFLOAT3 color{ 1.0f, 1.0f, 1.0f };
+		// 空中に漂う光か。漂う光は空気（そよ風）に乗って流れ、ゆっくり灯ってゆっくり消える。
+		bool floating = false;
+		// 漂う動き。sway が 0 なら揺れない（従来の落ちる光）。
+		// 粒ごとに周波数と位相を変え、3軸を別々の波で揺らして、群れが同じ動きに揃わないようにする。
+		float sway = 0.0f;         // 揺れの加速度（m/秒²）
+		float swayFrequency = 0.5f;
+		float swayPhase = 0.0f;
+	};
+
+	// 描く1粒ぶん。奥から順に描くため、まとめてから並べ替える。
+	struct DrawItem
+	{
+		float depth = 0.0f;
+		float x = 0.0f;
+		float y = 0.0f;
+		float radius = 1.0f;      // 2Dキャンバスの単位（高さ720）
+		float stretch = 0.0f;     // 流れる向きへ伸ばす長さ（2Dキャンバスの単位）
+		float angle = 0.0f;
+		float alpha = 1.0f;
+		float blur = 0.0f;        // 手前でぼける量（0..1）
+		XMFLOAT3 color{ 1.0f, 1.0f, 1.0f };
+	};
+
+	void DeferRelease(std::shared_ptr<void> resource)
+	{
+		if (!resource) return;
+		try
+		{
+			auto& device = Dx12Device::Instance();
+			if (device.GetDevice()) device.DeferSharedRelease(std::move(resource), Dx12Device::GetFrameCount());
+		}
+		catch (...)
+		{
+			// 意図的に回復: GPU資源解放中の例外は終了処理へ伝播させない。
+		}
+	}
+}
+
+// =====================================================================
+// Impl
+// =====================================================================
+class ECS::sys_AmbientMotes::Impl
+{
+public:
+	std::vector<Mote> motes;
+	std::vector<Spark> sparks;
+	std::vector<DrawItem> drawItems;
+	std::mt19937 rng{ 20261009u };
+	float time = 0.0f;
+	float flowTime = 0.0f;     // 時間操作で進み方が変わる時計（粒の流れ用）
+	float timeScale = 1.0f;
+	bool wasActive = false;
+	bool seeded = false;
+	float presentationAlpha = 1.0f; // 演出が画面を覆っている間は 0 へ（PresentationRuntime）
+
+	// ---- プレイヤー ----
+	bool hasPlayer = false;
+	bool hasPrevPlayer = false;
+	XMFLOAT3 playerPos{};
+	XMFLOAT3 playerVelocity{};
+	bool grounded = true;
+	float airTime = 0.0f;
+	float fallSpeed = 0.0f;    // 空中で一番速く落ちた速さ
+	float trailDistance = 0.0f;
+	float airTrailTimer = 0.0f;
+	float wispTimer = 0.0f;
+	bool gliding = false;
+	float hue = 0.0f;          // 軌跡の色を巡らせる
+	void* playerColliderUser = nullptr;
+
+	// ---- カメラ ----
+	bool hasCamera = false;
+	XMFLOAT3 cameraPos{};
+	XMFLOAT3 cameraForward{ 0.0f, 0.0f, 1.0f };
+	XMFLOAT3 fieldCenter{};
+
+	int occlusionCursor = 0;
+	int collisionBudget = 0;
+
+	std::shared_ptr<Texture> glowTexture;
+	bool glowTextureFailed = false;
+
+	~Impl()
+	{
+		DeferRelease(std::shared_ptr<void>(glowTexture));
+	}
+
+	void Clear()
+	{
+		motes.clear();
+		sparks.clear();
+		seeded = false;
+		hasPlayer = false;
+		hasPrevPlayer = false;
+		playerVelocity = XMFLOAT3(0.0f, 0.0f, 0.0f);
+		airTime = 0.0f;
+		fallSpeed = 0.0f;
+		trailDistance = 0.0f;
+		occlusionCursor = 0;
+		timeScale = 1.0f;
+	}
+
+	// ---------------- 乱数 ----------------
+	float Rand(float lo, float hi)
+	{
+		std::uniform_real_distribution<float> d(lo, hi);
+		return d(rng);
+	}
+
+	int RandomPaletteIndex()
+	{
+		float r = Rand(0.0f, 1.0f);
+		for (int i = 0; i < kPaletteCount; ++i)
+		{
+			r -= kPaletteWeights[i];
+			if (r <= 0.0f) return i;
+		}
+		return 0;
+	}
+
+	XMFLOAT3 FieldExtents() const
+	{
+		const Settings& cfg = GetSettings();
+		const float r = (std::max)(cfg.fieldRadius, 2.0f);
+		const float h = (std::max)(cfg.fieldHeight, 1.0f);
+		return XMFLOAT3(r, h, r);
+	}
+
+	// ---------------- 漂う粒 ----------------
+	void InitMote(Mote& m, const XMFLOAT3& center)
+	{
+		const XMFLOAT3 ext = FieldExtents();
+		m.home = XMFLOAT3(
+			center.x + Rand(-ext.x, ext.x),
+			center.y + Rand(-ext.y, ext.y),
+			center.z + Rand(-ext.z, ext.z));
+		m.offset = XMFLOAT3(0.0f, 0.0f, 0.0f);
+		m.offsetVelocity = XMFLOAT3(0.0f, 0.0f, 0.0f);
+		// 小さい粒を多く、大きい粒を少なく。大きい粒がところどころにあると奥行きが読みやすい。
+		const float s = Rand(0.0f, 1.0f);
+		m.radius = 0.022f + 0.07f * s * s * s;
+		m.drift = XMFLOAT3(Rand(-0.06f, 0.06f), Rand(0.04f, 0.22f), Rand(-0.06f, 0.06f));
+		m.phase = Rand(0.0f, DirectX::XM_2PI);
+		m.twinkleSpeed = Rand(0.6f, 2.4f);
+		m.wanderFrequency = Rand(0.12f, 0.45f);
+		m.wanderAmplitude = Rand(0.05f, 0.25f);
+		m.excite = 0.0f;
+		m.visibility = 0.0f;
+		m.visibleTarget = true;
+		m.color = RandomPaletteIndex();
+	}
+
+	void Seed(const XMFLOAT3& center)
+	{
+		const int count = std::clamp(GetSettings().count, 0, kMaxMotes);
+		motes.resize(static_cast<size_t>(count));
+		for (Mote& m : motes)
+		{
+			InitMote(m, center);
+			CheckOcclusion(m);
+		}
+		seeded = true;
+	}
+
+	// 設定で数を変えた時は、足りない分だけ足す / 余った分だけ消す。
+	void SyncMoteCount(const XMFLOAT3& center)
+	{
+		const size_t want = static_cast<size_t>(std::clamp(GetSettings().count, 0, kMaxMotes));
+		if (motes.size() == want) return;
+		const size_t old = motes.size();
+		motes.resize(want);
+		for (size_t i = old; i < want; ++i)
+		{
+			InitMote(motes[i], center);
+			CheckOcclusion(motes[i]);
+		}
+	}
+
+	// 箱から出た粒を反対側へ回す。回った粒は見えない所から出てくるよう、いったん透明にする。
+	bool WrapIntoField(Mote& m)
+	{
+		const XMFLOAT3 ext = FieldExtents();
+		bool wrapped = false;
+		auto wrapAxis = [&](float& v, float c, float e)
+			{
+				const float d = v - c;
+				if (d > e) { v -= 2.0f * e * std::ceil((d - e) / (2.0f * e)); wrapped = true; }
+				else if (d < -e) { v += 2.0f * e * std::ceil((-d - e) / (2.0f * e)); wrapped = true; }
+			};
+		wrapAxis(m.home.x, fieldCenter.x, ext.x);
+		wrapAxis(m.home.y, fieldCenter.y, ext.y);
+		wrapAxis(m.home.z, fieldCenter.z, ext.z);
+		if (wrapped)
+		{
+			m.offset = XMFLOAT3(0.0f, 0.0f, 0.0f);
+			m.offsetVelocity = XMFLOAT3(0.0f, 0.0f, 0.0f);
+			m.excite = 0.0f;
+			m.visibility = 0.0f;
+		}
+		return wrapped;
+	}
+
+	void SimulateMotes(float dt)
+	{
+		const Settings& cfg = GetSettings();
+		const float flowDt = dt * timeScale;
+		const XMFLOAT3 chest = Add(playerPos, XMFLOAT3(0.0f, kChestHeight, 0.0f));
+		const float radius = (std::max)(cfg.interactionRadius, 0.1f);
+		const float speed = Length(playerVelocity);
+		const XMFLOAT3 hVel(playerVelocity.x, 0.0f, playerVelocity.z);
+		const float hSpeed = Length(hVel);
+		// 立っているだけでも少しだけ避ける。走るほど強くかき回す。
+		const float speedFactor = 0.25f + Saturate(speed / 6.0f);
+
+		for (Mote& m : motes)
+		{
+			// ゆっくり昇りながら、横へふらふら揺れる。
+			const float wt = flowTime * m.wanderFrequency * DirectX::XM_2PI + m.phase;
+			m.home.x += (m.drift.x + std::sin(wt) * m.wanderAmplitude) * flowDt;
+			m.home.y += (m.drift.y + std::sin(wt * 0.7f + 1.3f) * m.wanderAmplitude * 0.4f) * flowDt;
+			m.home.z += (m.drift.z + std::cos(wt * 0.83f + m.phase) * m.wanderAmplitude) * flowDt;
+
+			if (WrapIntoField(m))
+			{
+				CheckOcclusion(m);
+				continue;
+			}
+
+			if (hasPlayer && cfg.interaction > 0.0f)
+			{
+				const XMFLOAT3 at = Add(m.home, m.offset);
+				const XMFLOAT3 rel = Sub(at, chest);
+				const float dist = Length(rel);
+				if (dist < radius && dist > 1.0e-4f)
+				{
+					const float fall = 1.0f - dist / radius;
+					const XMFLOAT3 dir = Scale(rel, 1.0f / dist);
+					// 押しのける。
+					XMFLOAT3 force = Scale(dir, fall * fall * 9.0f * speedFactor);
+					// 走った向きへ引きずる（通った後ろに光の渦が残る）。
+					force = Add(force, Scale(playerVelocity, fall * 1.8f));
+					// 体のまわりを回り込む。
+					if (hSpeed > 0.2f)
+					{
+						const XMFLOAT3 tangent(-dir.z, 0.0f, dir.x);
+						const float side = (tangent.x * hVel.x + tangent.z * hVel.z) >= 0.0f ? 1.0f : -1.0f;
+						force = Add(force, Scale(tangent, side * fall * hSpeed * 0.9f));
+					}
+					m.offsetVelocity = Add(m.offsetVelocity, Scale(force, dt * cfg.interaction));
+					m.excite = (std::max)(m.excite, fall * Saturate(0.3f + speed / 5.0f));
+				}
+			}
+
+			// ばねで元の位置へ戻る。少しだけ行き過ぎて揺れるくらいの減衰。
+			const float k = 2.6f;
+			const float damping = 2.0f;
+			m.offsetVelocity = Add(m.offsetVelocity,
+				Scale(Add(Scale(m.offset, -k), Scale(m.offsetVelocity, -damping)), dt));
+			const XMFLOAT3 before = Add(m.home, m.offset);
+			m.offset = Add(m.offset, Scale(m.offsetVelocity, dt));
+
+			// かき回されて速く動いている粒だけ、壁や床で跳ね返す（漂っているだけの粒は調べない）。
+			if (Length(m.offsetVelocity) > 0.35f)
+			{
+				XMFLOAT3 after = Add(m.home, m.offset);
+				if (Bounce(before, after, after, m.offsetVelocity, 0.6f, 0.8f))
+				{
+					m.offset = Sub(after, m.home);
+					m.excite = 1.0f;
+				}
+			}
+			const float offsetLength = Length(m.offset);
+			if (offsetLength > 5.0f) m.offset = Scale(m.offset, 5.0f / offsetLength);
+
+			m.excite = (std::max)(0.0f, m.excite - dt * 0.7f);
+
+			const float target = m.visibleTarget ? 1.0f : 0.0f;
+			m.visibility += (target - m.visibility) * (std::min)(1.0f, dt * 7.0f);
+		}
+	}
+
+	// 着地した時の衝撃波。まわりの粒を外へ弾いて光らせる。
+	void Shockwave(const XMFLOAT3& at, float strength, float radius)
+	{
+		for (Mote& m : motes)
+		{
+			const XMFLOAT3 rel = Sub(Add(m.home, m.offset), at);
+			const float dist = Length(rel);
+			if (dist >= radius || dist < 1.0e-4f) continue;
+			const float fall = 1.0f - dist / radius;
+			XMFLOAT3 dir = Scale(rel, 1.0f / dist);
+			dir.y = dir.y * 0.5f + 0.35f;
+			m.offsetVelocity = Add(m.offsetVelocity, Scale(dir, fall * strength * GetSettings().interaction));
+			m.excite = (std::max)(m.excite, fall);
+		}
+	}
+
+	// ---------------- 遮蔽 ----------------
+	// カメラから粒へレイを飛ばし、間に壁や床があれば消す。
+	void CheckOcclusion(Mote& m)
+	{
+		if (!GetSettings().occlusion || !hasCamera)
+		{
+			m.visibleTarget = true;
+			return;
+		}
+		const XMFLOAT3 at = Add(m.home, m.offset);
+		const XMFLOAT3 to = Add(cameraPos, Scale(Sub(at, cameraPos), 0.97f));
+		Physics::RaycastHit hit{};
+		m.visibleTarget = !CastSegment(cameraPos, to, hit);
+	}
+
+	// 演出用のレイ。数が多いので Debug Draw には線を残さない。プレイヤー自身には当たらない。
+	bool CastSegment(const XMFLOAT3& from, const XMFLOAT3& to, Physics::RaycastHit& hit)
+	{
+		try
+		{
+			Physics::ScopedDebugRaySuppression suppress;
+			const Physics::CollisionGroup mask = Physics::CollisionGroup::Default | Physics::CollisionGroup::Static;
+			const bool blocked = Physics::PhysicsWorld::Instance().RaycastIgnoringUserByGroupOnly(
+				from, to, hit, playerColliderUser, mask, static_cast<uint32_t>(Physics::CollisionType::All));
+			return blocked && hit.hit;
+		}
+		catch (...)
+		{
+			return false;
+		}
+	}
+
+	// from から to へ動く間に壁や床へ当たったら、当たった所で止めて速度を跳ね返す。
+	// 当たったら true。position は当たった面から少し浮かせた位置になる。
+	bool Bounce(const XMFLOAT3& from, const XMFLOAT3& to, XMFLOAT3& position, XMFLOAT3& velocity,
+		float restitution, float friction)
+	{
+		if (collisionBudget <= 0) return false;
+		const XMFLOAT3 move = Sub(to, from);
+		if (Length(move) < 1.0e-4f) return false;
+		--collisionBudget;
+
+		Physics::RaycastHit hit{};
+		if (!CastSegment(from, to, hit)) return false;
+
+		XMFLOAT3 n = hit.normal;
+		const float nLen = Length(n);
+		if (!std::isfinite(nLen) || nLen < 1.0e-4f) return false;
+		n = Scale(n, 1.0f / nLen);
+		// 裏面に当たった時も、来た側へ跳ね返す。
+		if (n.x * move.x + n.y * move.y + n.z * move.z > 0.0f) n = Scale(n, -1.0f);
+
+		const float vn = velocity.x * n.x + velocity.y * n.y + velocity.z * n.z;
+		if (vn < 0.0f)
+		{
+			const XMFLOAT3 normalPart = Scale(n, vn);
+			const XMFLOAT3 tangentPart = Sub(velocity, normalPart);
+			velocity = Add(Scale(tangentPart, friction), Scale(normalPart, -restitution));
+		}
+		position = Add(hit.point, Scale(n, kSurfaceLift));
+		return true;
+	}
+
+	void UpdateOcclusion()
+	{
+		if (motes.empty()) return;
+		const int count = static_cast<int>(motes.size());
+		const int budget = (std::min)(kOcclusionRaysPerFrame, count);
+		for (int i = 0; i < budget; ++i)
+		{
+			occlusionCursor = (occlusionCursor + 1) % count;
+			CheckOcclusion(motes[static_cast<size_t>(occlusionCursor)]);
+		}
+	}
+
+	// ---------------- 軌跡・輪 ----------------
+	Spark& SpawnSpark()
+	{
+		if (sparks.size() >= kMaxSparks) sparks.erase(sparks.begin());
+		sparks.emplace_back();
+		return sparks.back();
+	}
+
+	// 出た光を、空中に漂う光へ変える（設定でOFFなら何もしない＝従来の落ちて跳ねる光）。
+	// 出た勢いは弱めて、体からふわっと離れるだけにする。あとは空気に乗って、
+	// ごく軽い浮力でゆっくり昇りながら、大きくゆったり揺れて流れていく。
+	void MakeFloating(Spark& s)
+	{
+		const Settings& cfg = GetSettings();
+		if (!cfg.floatingTrail) return;
+		s.floating = true;
+		s.velocity = Scale(s.velocity, kFloatLaunchScale);
+		// 空気抵抗は弱め。勢いは 1 秒ほどかけて抜け、急に止まって見えない。
+		s.drag = Rand(1.1f, 1.5f);
+		// 負の重力＝浮力。終端の速さは 浮力/抵抗 ≒ 0.08 m/秒。ほぼその場に浮かんでいる。
+		s.gravity = -Rand(0.06f, 0.16f);
+		// 壁に当たっても大きく跳ねず、そっと離れる。
+		s.restitution = 0.3f;
+		// 漂う分だけ長く残す。
+		s.life *= Rand(1.8f, 2.4f) * (std::max)(cfg.floatLifeScale, 0.1f);
+		// 揺れはゆっくり大きく。周期 3〜8 秒で、0.3〜0.6 m ほど行き来する。
+		s.sway = Rand(1.2f, 2.2f) * (std::max)(cfg.floatSway, 0.0f);
+		s.swayFrequency = Rand(0.12f, 0.30f);
+		s.swayPhase = Rand(0.0f, DirectX::XM_2PI);
+	}
+
+	// その場所の空気の流れ（そよ風）。ゆっくり向きを変えながら渦を巻く。
+	// 近くの粒は同じ向きへ流れるので、ばらばらに震えず「空気に漂っている」と分かる。
+	XMFLOAT3 BreezeAt(const XMFLOAT3& p) const
+	{
+		const float strength = (std::max)(GetSettings().floatBreeze, 0.0f);
+		if (strength <= 0.0f) return XMFLOAT3(0.0f, 0.0f, 0.0f);
+		const float t = time * kBreezeTemporalFreq * DirectX::XM_2PI;
+		const float k = kBreezeSpatialFreq;
+		return Scale(XMFLOAT3(
+			kBreezeSpeed * std::sin(p.z * k + t),
+			kBreezeVerticalSpeed * std::sin((p.x + p.z) * k * 0.8f + t * 1.3f),
+			kBreezeSpeed * std::cos(p.x * k + t * 0.8f)), strength);
+	}
+
+	XMFLOAT3 TrailColor()
+	{
+		// 金 → 水色 → 藤色 → 桃 を、走った距離に合わせて巡らせる。
+		const float h = hue - std::floor(hue / static_cast<float>(kPaletteCount)) * static_cast<float>(kPaletteCount);
+		const int i0 = static_cast<int>(h) % kPaletteCount;
+		const int i1 = (i0 + 1) % kPaletteCount;
+		return LerpColor(kPalette[i0], kPalette[i1], h - std::floor(h));
+	}
+
+	// 地面に沿って外へ広がる光の輪。
+	void Ring(const XMFLOAT3& at, int count, float speed, float life, float radius, const XMFLOAT3& color)
+	{
+		const float start = Rand(0.0f, DirectX::XM_2PI);
+		for (int i = 0; i < count; ++i)
+		{
+			const float a = start + DirectX::XM_2PI * (static_cast<float>(i) + Rand(-0.2f, 0.2f)) / static_cast<float>(count);
+			Spark& s = SpawnSpark();
+			s.position = Add(at, XMFLOAT3(std::cos(a) * 0.15f, 0.12f, std::sin(a) * 0.15f));
+			const float v = speed * Rand(0.85f, 1.15f);
+			// 床を跳ねながら広がり、壁に当たると跳ね返る。
+			s.velocity = XMFLOAT3(std::cos(a) * v, Rand(0.6f, 1.6f), std::sin(a) * v);
+			s.gravity = 5.0f;
+			s.drag = 1.1f;
+			s.restitution = 0.6f;
+			s.life = life * Rand(1.3f, 1.8f);
+			s.radius = radius * Rand(0.8f, 1.2f);
+			s.color = LerpColor(color, XMFLOAT3(1.0f, 1.0f, 1.0f), Rand(0.0f, 0.4f));
+			MakeFloating(s);
+		}
+	}
+
+	// 上へ舞い上がる光。
+	void Fountain(const XMFLOAT3& at, int count, float speed, const XMFLOAT3& color)
+	{
+		for (int i = 0; i < count; ++i)
+		{
+			const float a = Rand(0.0f, DirectX::XM_2PI);
+			const float spread = Rand(0.2f, 0.9f);
+			Spark& s = SpawnSpark();
+			s.position = Add(at, XMFLOAT3(std::cos(a) * 0.2f, 0.1f, std::sin(a) * 0.2f));
+			s.velocity = XMFLOAT3(std::cos(a) * spread, speed * Rand(0.6f, 1.2f), std::sin(a) * spread);
+			s.gravity = 6.0f;
+			s.drag = 0.5f;
+			s.restitution = 0.55f;
+			s.life = Rand(1.4f, 2.2f);
+			s.radius = Rand(0.03f, 0.06f);
+			s.color = color;
+			MakeFloating(s);
+		}
+	}
+
+	// 霊気の光。体のまわりから生まれ、ゆっくり昇りながら揺れて消える。
+	// 色は青白く寄せて、走った軌跡（金・水色・藤色・桃）と見分けられるようにする。
+	void UpdateGhostWisps(float dt, bool teleported)
+	{
+		const Settings& cfg = GetSettings();
+		if (!cfg.ghostWisps || !hasPlayer || teleported || cfg.ghostWispRate <= 0.0f) return;
+
+		// 滑空中・空中は多め、止まっている時は控えめ。
+		const float interval = (gliding ? 0.035f : (grounded ? 0.11f : 0.07f)) / cfg.ghostWispRate;
+		wispTimer -= dt;
+		int spawned = 0;
+		while (wispTimer <= 0.0f && spawned < 4)
+		{
+			wispTimer += interval;
+			++spawned;
+			const float a = Rand(0.0f, DirectX::XM_2PI);
+			const float r = Rand(0.05f, 0.30f);
+			Spark& s = SpawnSpark();
+			s.position = Add(playerPos, XMFLOAT3(std::cos(a) * r, Rand(0.35f, 1.25f), std::sin(a) * r));
+			// 動いた跡に残るよう、体の速さを少しだけ引き継ぐ（置いていかれる霊気）。
+			s.velocity = Add(Scale(XMFLOAT3(playerVelocity.x, 0.0f, playerVelocity.z), 0.12f),
+				XMFLOAT3(Rand(-0.15f, 0.15f), Rand(0.25f, 0.6f), Rand(-0.15f, 0.15f)));
+			s.floating = true;
+			s.gravity = -Rand(0.10f, 0.25f);
+			s.drag = Rand(1.1f, 1.5f);
+			s.restitution = 0.2f;
+			s.life = Rand(1.6f, 2.6f);
+			s.radius = Rand(0.018f, 0.038f);
+			s.color = LerpColor(XMFLOAT3(0.70f, 0.90f, 1.00f), XMFLOAT3(0.92f, 0.86f, 1.00f), Rand(0.0f, 1.0f));
+			s.sway = Rand(0.9f, 1.6f) * (std::max)(cfg.floatSway, 0.0f);
+			s.swayFrequency = Rand(0.15f, 0.35f);
+			s.swayPhase = Rand(0.0f, DirectX::XM_2PI);
+		}
+		if (wispTimer < -interval) wispTimer = 0.0f;
+	}
+
+	void UpdatePlayerFx(float dt, bool wasGrounded, bool teleported)
+	{
+		UpdateGhostWisps(dt, teleported);
+		if (!GetSettings().trail || !hasPlayer || teleported) return;
+
+		const XMFLOAT3 hVel(playerVelocity.x, 0.0f, playerVelocity.z);
+		const float hSpeed = Length(hVel);
+
+		if (grounded)
+		{
+			// 走った跡に、足元から光が舞う。距離で出すので速さで密度が変わらない。
+			if (hSpeed > 1.2f)
+			{
+				trailDistance += hSpeed * dt;
+				hue += hSpeed * dt * 0.12f;
+				constexpr float kStep = 0.22f;
+				while (trailDistance >= kStep)
+				{
+					trailDistance -= kStep;
+					for (int i = 0; i < 2; ++i)
+					{
+						Spark& s = SpawnSpark();
+						// 蹴り上げた光が弧を描いて落ち、床や壁で跳ねる。
+						s.position = Add(playerPos, XMFLOAT3(Rand(-0.22f, 0.22f), Rand(0.1f, 0.25f), Rand(-0.22f, 0.22f)));
+						s.velocity = Add(Scale(hVel, -0.18f), XMFLOAT3(Rand(-0.7f, 0.7f), Rand(1.2f, 2.4f), Rand(-0.7f, 0.7f)));
+						s.gravity = 6.0f;
+						s.drag = 0.6f;
+						s.restitution = 0.55f;
+						s.life = Rand(1.3f, 2.0f);
+						s.radius = Rand(0.025f, 0.05f);
+						s.color = TrailColor();
+						MakeFloating(s);
+					}
+				}
+			}
+			else
+			{
+				trailDistance = 0.0f;
+			}
+		}
+		else
+		{
+			// 空中は体のまわりに軌跡を残して、跳んだ弧を見せる。
+			airTrailTimer -= dt;
+			if (airTrailTimer <= 0.0f)
+			{
+				airTrailTimer = 0.035f;
+				hue += 0.05f;
+				Spark& s = SpawnSpark();
+				s.position = Add(playerPos, XMFLOAT3(Rand(-0.15f, 0.15f), Rand(0.3f, 0.9f), Rand(-0.15f, 0.15f)));
+				s.velocity = XMFLOAT3(Rand(-0.4f, 0.4f), Rand(-0.2f, 0.4f), Rand(-0.4f, 0.4f));
+				s.gravity = 4.0f;
+				s.drag = 0.8f;
+				s.restitution = 0.5f;
+				s.life = Rand(1.0f, 1.5f);
+				s.radius = Rand(0.03f, 0.05f);
+				s.color = TrailColor();
+				MakeFloating(s);
+			}
+		}
+
+		// 跳んだ瞬間: 足元に小さな光の輪。
+		if (wasGrounded && !grounded && playerVelocity.y > 1.0f)
+		{
+			Ring(playerPos, 14, 2.2f, 0.55f, 0.045f, kPalette[1]);
+			Shockwave(playerPos, 2.0f, 2.2f);
+		}
+
+		// 着地した瞬間: 落ちた速さに応じて、地面に光が広がり、まわりの粒が弾ける。
+		if (!wasGrounded && grounded && airTime > 0.18f)
+		{
+			const float impact = Saturate(fallSpeed / 12.0f);
+			const int count = 14 + static_cast<int>(impact * 18.0f);
+			Ring(playerPos, count, 2.6f + impact * 3.5f, 0.7f + impact * 0.3f, 0.05f + impact * 0.02f, kPalette[0]);
+			Fountain(playerPos, 5 + static_cast<int>(impact * 8.0f), 2.6f + impact * 2.5f, kPalette[0]);
+			Shockwave(playerPos, 3.0f + impact * 7.0f, 3.0f + impact * 3.0f);
+		}
+	}
+
+	void SimulateSparks(float dt)
+	{
+		for (Spark& s : sparks)
+		{
+			s.age += dt;
+			const float damp = std::exp(-s.drag * dt);
+			// 抵抗は空気に対してかかる。漂う光は、止まるのではなくそよ風の速さへ寄っていく。
+			const XMFLOAT3 air = s.floating ? BreezeAt(s.position) : XMFLOAT3(0.0f, 0.0f, 0.0f);
+			s.velocity.x = air.x + (s.velocity.x - air.x) * damp;
+			s.velocity.y = air.y + (s.velocity.y - air.y) * damp - s.gravity * dt;
+			s.velocity.z = air.z + (s.velocity.z - air.z) * damp;
+			if (s.sway > 0.0f)
+			{
+				// 3軸を別々の波で揺らす。横は大きく、縦は控えめにして、ふわふわ漂って見せる。
+				const float w = s.age * s.swayFrequency * DirectX::XM_2PI + s.swayPhase;
+				s.velocity.x += std::sin(w) * s.sway * dt;
+				s.velocity.y += std::sin(w * 0.71f + 1.3f) * s.sway * 0.4f * dt;
+				s.velocity.z += std::cos(w * 1.13f + 0.6f) * s.sway * dt;
+			}
+			const XMFLOAT3 next = Add(s.position, Scale(s.velocity, dt));
+			XMFLOAT3 landed = next;
+			if (Bounce(s.position, next, landed, s.velocity, s.restitution, 0.85f))
+			{
+				// 強く当たった時だけ光らせる（床を転がっている間は光らない）。
+				const float hitSpeed = Length(s.velocity);
+				if (hitSpeed > 0.6f) s.flash = (std::max)(s.flash, Saturate(hitSpeed / 3.0f));
+			}
+			s.position = landed;
+			s.flash = (std::max)(0.0f, s.flash - dt * 4.0f);
+		}
+		sparks.erase(std::remove_if(sparks.begin(), sparks.end(),
+			[](const Spark& s) { return s.age >= s.life; }), sparks.end());
+	}
+
+	// ---------------- 見る ----------------
+	void ObservePlayer(ECS::World& world, float dt)
+	{
+		hasPlayer = false;
+		bool playerGrounded = true;
+		ECS::Entity playerEntity{};
+		world.View<cmp_Player>([&](ECS::Entity e, cmp_Player& player)
+			{
+				if (hasPlayer) return;
+				hasPlayer = true;
+				playerEntity = e;
+				playerGrounded = player.m_grounded || player.m_gameOver;
+				gliding = player.m_runtimeGliding && !player.m_gameOver;
+			});
+		if (!hasPlayer)
+		{
+			hasPrevPlayer = false;
+			return;
+		}
+
+		if (auto* physics = world.GetSystem<ECS::sys_PhysicsCollider>())
+		{
+			playerColliderUser = physics->GetColliderUserPointer(playerEntity);
+		}
+
+		const XMFLOAT3 pos = WorldPositionOf(world, playerEntity);
+		const bool wasGrounded = grounded;
+		bool teleported = !hasPrevPlayer;
+		if (hasPrevPlayer && dt > 1.0e-5f)
+		{
+			const XMFLOAT3 delta = Sub(pos, playerPos);
+			if (Length(delta) > kTeleportDistance)
+			{
+				teleported = true;
+				playerVelocity = XMFLOAT3(0.0f, 0.0f, 0.0f);
+			}
+			else
+			{
+				// 1フレームの差は揺れるので少しならす。
+				const XMFLOAT3 raw = Scale(delta, 1.0f / dt);
+				const float a = (std::min)(1.0f, dt * 18.0f);
+				playerVelocity = Add(playerVelocity, Scale(Sub(raw, playerVelocity), a));
+			}
+		}
+		playerPos = pos;
+		hasPrevPlayer = true;
+		grounded = playerGrounded;
+
+		if (teleported)
+		{
+			airTime = 0.0f;
+			fallSpeed = 0.0f;
+		}
+		else if (!grounded)
+		{
+			airTime += dt;
+			fallSpeed = (std::max)(fallSpeed, -playerVelocity.y);
+		}
+
+		UpdatePlayerFx(dt, wasGrounded, teleported);
+
+		if (grounded)
+		{
+			airTime = 0.0f;
+			fallSpeed = 0.0f;
+		}
+	}
+
+	void ObserveCamera()
+	{
+		const Camera* camera = Camera::GetActiveCamera();
+		hasCamera = camera != nullptr;
+		if (!camera) return;
+		const auto& m = camera->GetCameraMatrix();
+		cameraPos = XMFLOAT3(m._41, m._42, m._43);
+		cameraForward = XMFLOAT3(m._31, m._32, m._33);
+	}
+
+	// 箱の中心。プレイヤーより少しカメラの向いている側へずらし、見えている側に粒を多く置く。
+	XMFLOAT3 ComputeFieldCenter() const
+	{
+		XMFLOAT3 base = hasPlayer ? playerPos : cameraPos;
+		base.y += 1.5f;
+		XMFLOAT3 f(cameraForward.x, 0.0f, cameraForward.z);
+		const float len = Length(f);
+		if (len > 1.0e-3f) base = Add(base, Scale(f, FieldExtents().x * 0.35f / len));
+		return base;
+	}
+
+	float TargetTimeScale() const
+	{
+		if (!GetSettings().timeReact) return 1.0f;
+		if (GamePauseState::IsTimeRewinding()) return -3.0f;
+		if (GamePauseState::IsTimeFastForwarding()) return 4.0f;
+		if (GamePauseState::IsTimePaused()) return 0.0f;
+		return 1.0f;
+	}
+
+	void Update(ECS::World& world, float dt)
+	{
+		time += dt;
+		ObserveCamera();
+		ObservePlayer(world, dt);
+		if (!hasPlayer || !hasCamera) return;
+
+		timeScale += (TargetTimeScale() - timeScale) * (std::min)(1.0f, dt * 5.0f);
+		flowTime += dt * timeScale;
+
+		const XMFLOAT3 center = ComputeFieldCenter();
+		// 箱の外まで飛んだら（ステージの最初・リスタート）まいた粒をまき直す。
+		if (!seeded || Length(Sub(center, fieldCenter)) > FieldExtents().x * 2.0f)
+		{
+			fieldCenter = center;
+			Seed(center);
+		}
+		fieldCenter = center;
+		SyncMoteCount(center);
+
+		// 当たり判定のレイは軌跡の光へ先に回す（数が少なく、跳ねるのがよく見える）。残りをかき回された粒へ。
+		collisionBudget = kCollisionRaysPerFrame;
+		SimulateSparks(dt);
+		SimulateMotes(dt);
+		UpdateOcclusion();
+	}
+
+	// ---------------- 描く ----------------
+	Texture* EnsureTexture()
+	{
+		if (glowTexture) return glowTexture.get();
+		if (glowTextureFailed) return nullptr;
+		try
+		{
+			glowTexture = AssetsDX12::Instance().LoadTexture(Win32PathUtils::Utf8ToFsPath(kGlowTexturePath));
+			if (!glowTexture) glowTextureFailed = true;
+			return glowTexture.get();
+		}
+		catch (...)
+		{
+			glowTextureFailed = true;
+			return nullptr;
+		}
+	}
+
+	struct Projection
+	{
+		DirectX::XMMATRIX viewProjection{};
+		float halfWidth = 1.0f;
+		float halfHeight = 1.0f;
+		float focalPixels = 1.0f; // 1m先の1mが2Dキャンバスの何単位になるか
+	};
+
+	bool Project(const Projection& proj, const XMFLOAT3& p, float& outX, float& outY, float& outDepth) const
+	{
+		using namespace DirectX;
+		const XMVECTOR clip = XMVector4Transform(XMVectorSet(p.x, p.y, p.z, 1.0f), proj.viewProjection);
+		const float w = XMVectorGetW(clip);
+		if (!std::isfinite(w) || w < 0.15f) return false;
+		const float ndcX = XMVectorGetX(clip) / w;
+		const float ndcY = XMVectorGetY(clip) / w;
+		if (std::fabs(ndcX) > 1.3f || std::fabs(ndcY) > 1.3f) return false;
+		outX = ndcX * proj.halfWidth;
+		outY = ndcY * proj.halfHeight;
+		outDepth = w;
+		return true;
+	}
+
+	void CollectMotes(const Projection& proj)
+	{
+		const Settings& cfg = GetSettings();
+		const XMFLOAT3 ext = FieldExtents();
+		const float farDistance = ext.x * 1.6f;
+		const float brightness = (std::max)(cfg.brightness, 0.0f) * presentationAlpha;
+		const float sizeScale = (std::max)(cfg.sizeScale, 0.01f);
+		// 早送り・巻き戻し中は瞬きも速くする。
+		const float twinkleTime = flowTime * 1.0f + time * 0.15f;
+
+		for (const Mote& m : motes)
+		{
+			if (m.visibility <= 0.01f) continue;
+			const XMFLOAT3 at = Add(m.home, m.offset);
+
+			DrawItem item{};
+			if (!Project(proj, at, item.x, item.y, item.depth)) continue;
+
+			// 箱の縁に近い粒は薄くして、回り込む瞬間を見せない。
+			const XMFLOAT3 d = Sub(m.home, fieldCenter);
+			const float edge = (std::max)({ std::fabs(d.x) / ext.x, std::fabs(d.y) / ext.y, std::fabs(d.z) / ext.z });
+			const float edgeFade = 1.0f - SmoothStep(0.72f, 1.0f, edge);
+			// カメラのすぐ前は大きくなりすぎるので消し、遠くは霞ませる。
+			const float nearFade = SmoothStep(0.5f, 2.2f, item.depth);
+			const float farFade = 1.0f - SmoothStep(farDistance * 0.5f, farDistance, item.depth);
+			const float twinkle = 0.6f + 0.4f * std::sin(twinkleTime * m.twinkleSpeed * 2.0f + m.phase);
+
+			item.alpha = brightness * edgeFade * nearFade * farFade * twinkle * m.visibility * (0.75f + 0.6f * m.excite);
+			if (item.alpha <= 0.01f) continue;
+
+			const float worldRadius = m.radius * sizeScale * (1.0f + m.excite * 0.9f);
+			item.radius = worldRadius * proj.focalPixels / item.depth;
+			if (item.radius < 0.8f)
+			{
+				// 遠すぎて点より小さい粒は、大きさの代わりに明るさを落とす。
+				item.alpha *= item.radius / 0.8f;
+				item.radius = 0.8f;
+			}
+			item.radius = (std::min)(item.radius, 80.0f);
+			// 手前の粒はピントを外してぼかす（被写界深度）。
+			item.blur = 1.0f - SmoothStep(1.2f, 4.0f, item.depth);
+			item.color = LerpColor(kPalette[m.color], XMFLOAT3(1.0f, 1.0f, 1.0f), m.excite * 0.55f);
+
+			// かき回されて速く動いている粒は、動く向きへ伸ばす。
+			const float speed = Length(m.offsetVelocity);
+			if (speed > 0.4f)
+			{
+				float px = 0.0f, py = 0.0f, pd = 0.0f;
+				if (Project(proj, Sub(at, Scale(m.offsetVelocity, 0.07f)), px, py, pd))
+				{
+					const float dx = item.x - px;
+					const float dy = item.y - py;
+					item.stretch = (std::min)(std::sqrt(dx * dx + dy * dy), item.radius * 6.0f);
+					item.angle = std::atan2(dy, dx);
+				}
+			}
+			drawItems.push_back(item);
+		}
+	}
+
+	void CollectSparks(const Projection& proj)
+	{
+		const Settings& cfg = GetSettings();
+		const float brightness = (std::max)(cfg.brightness, 0.0f) * presentationAlpha;
+		const float sizeScale = (std::max)(cfg.sizeScale, 0.01f);
+		for (const Spark& s : sparks)
+		{
+			DrawItem item{};
+			if (!Project(proj, s.position, item.x, item.y, item.depth)) continue;
+			const float t = Saturate(s.age / (std::max)(s.life, 1.0e-3f));
+			// 漂う光はゆっくり灯り、寿命の後半で溶けるように消える。飛び散る光は素早く出て早めに薄れる。
+			const float fadeIn = s.floating ? SmoothStep(0.0f, kFloatFadeIn, t) : Saturate(t / 0.08f);
+			const float fadeOut = s.floating ? 1.0f - SmoothStep(kFloatFadeOutStart, 1.0f, t) : 1.0f - t * t;
+			// 漂う光はゆっくり瞬かせる。止まって見えても「生きている」光に見せるため。
+			const float twinkle = s.floating ? 0.78f + 0.22f * std::sin(s.age * 2.2f + s.swayPhase * 3.0f) : 1.0f;
+			item.alpha = brightness * fadeIn * fadeOut * twinkle * SmoothStep(0.4f, 1.5f, item.depth) * (1.0f + s.flash * 0.6f);
+			if (item.alpha <= 0.01f) continue;
+			// 消える前に少し縮む。跳ねた瞬間は少し膨らむ。
+			const float shrink = s.floating ? 0.3f : 0.5f;   // 漂う光は最後まであまり縮めない
+			const float worldRadius = s.radius * sizeScale * (1.0f - shrink * t) * (1.0f + s.flash * 0.8f);
+			item.radius = std::clamp(worldRadius * proj.focalPixels / item.depth, 0.8f, 60.0f);
+			item.color = LerpColor(s.color, XMFLOAT3(1.0f, 1.0f, 1.0f), (std::max)((1.0f - t) * 0.35f, s.flash));
+
+			const float speed = Length(s.velocity);
+			if (speed > 0.6f)
+			{
+				float px = 0.0f, py = 0.0f, pd = 0.0f;
+				if (Project(proj, Sub(s.position, Scale(s.velocity, 0.05f)), px, py, pd))
+				{
+					const float dx = item.x - px;
+					const float dy = item.y - py;
+					item.stretch = (std::min)(std::sqrt(dx * dx + dy * dy), item.radius * 5.0f);
+					item.angle = std::atan2(dy, dx);
+				}
+			}
+			drawItems.push_back(item);
+		}
+	}
+
+	// 1粒 = ふわっと広がる光 + 明るい芯。芯は白へ寄せて、光っているように見せる。
+	void DrawItems(Texture& texture)
+	{
+		using namespace DirectX;
+		auto& sprite = ShaderManager::Instance().Sprite2D();
+		const XMFLOAT4 fullUv(0.0f, 0.0f, 1.0f, 1.0f);
+
+		for (const DrawItem& item : drawItems)
+		{
+			// 光の広がり。手前でぼけた粒は大きく薄く。
+			const float haloSize = item.radius * (5.0f + item.blur * 4.0f);
+			const float haloAlpha = Saturate(item.alpha * (0.22f - item.blur * 0.08f));
+			if (haloAlpha > 0.004f)
+			{
+				const XMFLOAT4 color(item.color.x, item.color.y, item.color.z, haloAlpha);
+				const XMFLOAT4 rect(0.0f, 0.0f, haloSize + item.stretch, haloSize);
+				const XMMATRIX world = XMMatrixRotationZ(item.angle) * XMMatrixTranslation(item.x, item.y, 0.0f);
+				sprite.DrawRegionVfx(texture, &rect, &fullUv, &color, world, false);
+			}
+
+			// 芯。
+			const float coreSize = item.radius * (1.8f + item.blur * 1.5f);
+			const float coreAlpha = Saturate(item.alpha * (1.0f - item.blur * 0.65f));
+			if (coreAlpha > 0.004f)
+			{
+				const XMFLOAT3 c = LerpColor(item.color, XMFLOAT3(1.0f, 1.0f, 1.0f), 0.45f);
+				const XMFLOAT4 color(c.x, c.y, c.z, coreAlpha);
+				const XMFLOAT4 rect(0.0f, 0.0f, coreSize + item.stretch, coreSize);
+				const XMMATRIX world = XMMatrixRotationZ(item.angle) * XMMatrixTranslation(item.x, item.y, 0.0f);
+				sprite.DrawRegionVfx(texture, &rect, &fullUv, &color, world, false);
+			}
+		}
+	}
+
+	void Draw2D()
+	{
+		if (!hasPlayer || (motes.empty() && sparks.empty())) return;
+		// 開始演出・ポーズ・ゲームオーバーの間は、演出の上に出さないよう消す。
+		if (presentationAlpha <= 0.002f) return;
+		const Camera* camera = Camera::GetActiveCamera();
+		if (!camera) return;
+		Texture* texture = EnsureTexture();
+		if (!texture) return;
+
+		Projection proj{};
+		proj.viewProjection =
+			static_cast<DirectX::XMMATRIX>(camera->GetCameraViewMatrix()) * static_cast<DirectX::XMMATRIX>(camera->GetProjMatrix());
+		proj.halfWidth = Sprite2DCanvas::Width() * 0.5f;
+		proj.halfHeight = Sprite2DCanvas::Height() * 0.5f;
+		proj.focalPixels = camera->GetProjMatrix()._22 * proj.halfHeight;
+		if (!std::isfinite(proj.focalPixels) || proj.focalPixels <= 0.0f) return;
+
+		drawItems.clear();
+		CollectMotes(proj);
+		CollectSparks(proj);
+		// 奥から手前へ。
+		std::sort(drawItems.begin(), drawItems.end(),
+			[](const DrawItem& a, const DrawItem& b) { return a.depth > b.depth; });
+		DrawItems(*texture);
+	}
+};
+
+// =====================================================================
+// sys_AmbientMotes
+// =====================================================================
+ECS::sys_AmbientMotes::sys_AmbientMotes()
+	: m_impl(std::make_unique<Impl>())
+{
+}
+
+ECS::sys_AmbientMotes::~sys_AmbientMotes() = default;
+
+void ECS::sys_AmbientMotes::PreDraw(World& world)
+{
+	const bool running = ShouldRunGameSimulationSafe() && !world.IsInitializationPass();
+	if (!running || !GetSettings().enabled)
+	{
+		// Edit中は何も出さない。Playを止めた瞬間に粒が残らないよう全部消す。
+		if (m_impl->wasActive) m_impl->Clear();
+		m_impl->wasActive = false;
+		return;
+	}
+
+	if (!m_impl->wasActive) m_impl->Clear();
+	m_impl->wasActive = true;
+
+	// F3 の Editor Play Pause 中と、ポーズメニュー中は止める。
+	const bool paused = GamePauseState::IsEditorPlayPaused() || GamePauseState::IsStopPaused();
+	const float dt = paused ? 0.0f : RealDeltaSeconds();
+	m_impl->presentationAlpha = PresentationRuntime::GameplayFxAlpha(&world);
+	m_impl->Update(world, dt);
+}
+
+void ECS::sys_AmbientMotes::DrawSprite2D(World& world)
+{
+	(void)world;
+	if (!m_impl->wasActive || !GetSettings().enabled) return;
+	m_impl->Draw2D();
+}
+
+void ECS::sys_AmbientMotes::ExportToEditor(World& world)
+{
+	(void)world;
+	if (!ImGui::GetCurrentContext()) return;
+	try
+	{
+		if (!EditorRuntimeState::IsEditorUiFrameVisible()) return;
+	}
+	catch (...)
+	{
+		return;
+	}
+
+	// sys_GameFeel / sys_GimmickFx と同じ「Gameplay Debug Keys」へ追記する。
+	if (!ImGui::Begin("ゲームプレイ・デバッグキー###Gameplay Debug Keys"))
+	{
+		ImGui::End();
+		return;
+	}
+
+	if (ImGui::CollapsingHeader("Ambient Motes（漂う光の粒）"))
+	{
+		Settings& cfg = GetSettings();
+		ImGui::PushID("AmbientMotes");
+		ImGui::Checkbox("有効", &cfg.enabled);
+		ImGui::SliderInt("粒の数", &cfg.count, 0, kMaxMotes);
+		ImGui::DragFloat("広がり（横）", &cfg.fieldRadius, 0.1f, 4.0f, 40.0f, "%.1f m");
+		ImGui::DragFloat("広がり（縦）", &cfg.fieldHeight, 0.1f, 1.0f, 20.0f, "%.1f m");
+		ImGui::DragFloat("粒の大きさ", &cfg.sizeScale, 0.01f, 0.1f, 4.0f, "x%.2f");
+		ImGui::DragFloat("明るさ", &cfg.brightness, 0.01f, 0.0f, 2.0f, "x%.2f");
+		ImGui::DragFloat("かき回す強さ", &cfg.interaction, 0.01f, 0.0f, 3.0f, "x%.2f");
+		ImGui::DragFloat("かき回す範囲", &cfg.interactionRadius, 0.05f, 0.5f, 8.0f, "%.2f m");
+		ImGui::Checkbox("軌跡・着地の光", &cfg.trail);
+		ImGui::SameLine();
+		ImGui::Checkbox("空中に漂わせる", &cfg.floatingTrail);
+		ImGui::Checkbox("ゴーストの霊気", &cfg.ghostWisps);
+		if (cfg.ghostWisps) ImGui::DragFloat("霊気の量", &cfg.ghostWispRate, 0.01f, 0.0f, 4.0f, "x%.2f");
+		if (cfg.floatingTrail)
+		{
+			ImGui::DragFloat("漂う時間", &cfg.floatLifeScale, 0.01f, 0.1f, 4.0f, "x%.2f");
+			ImGui::DragFloat("揺れの強さ", &cfg.floatSway, 0.01f, 0.0f, 4.0f, "x%.2f");
+			ImGui::DragFloat("そよ風", &cfg.floatBreeze, 0.01f, 0.0f, 4.0f, "x%.2f");
+		}
+		ImGui::Checkbox("時間操作に反応", &cfg.timeReact);
+		ImGui::SameLine();
+		ImGui::Checkbox("壁の裏を隠す", &cfg.occlusion);
+		ImGui::Text("粒: %d / 軌跡: %d / 流れ: x%.2f",
+			static_cast<int>(m_impl->motes.size()), static_cast<int>(m_impl->sparks.size()), m_impl->timeScale);
+		ImGui::TextDisabled("cmp_Player がいるシーンの Play 中だけ出ます。設定は保存されません。");
+		ImGui::PopID();
+	}
+
+	ImGui::End();
+}
+
+namespace HRGen_sys_AmbientMotes
+{
+	static constexpr const char* kTypeKey = HOTRELOAD_TYPE_KEY(sys_AmbientMotes);
+
+	static void InstallFeature(ECS::World& world)
+	{
+		world.AddSystem<ECS::sys_AmbientMotes>();
+	}
+
+	static void Cmd_Rebuild(HotReload::HostContext& host, HotReload::SceneContext& scene)
+	{
+		if (host.RebuildScenePipelines) host.RebuildScenePipelines(scene);
+		if (host.Log)
+		{
+			const std::string message = HotReload::MakeCommandLabel(kTypeKey, ": rebuild requested");
+			host.Log(message.c_str());
+		}
+	}
+}
+
+void Register_sys_AmbientMotes(HotReload::HostContext& host, HotReload::SceneContext& scene)
+{
+	bool registered = false;
+	if (host.RegisterEcsInstaller)
+	{
+		// プレイヤーが動いた後で位置を読む。sys_GimmickFx（1020）より先に描いて、ギミックの光を手前に出す。
+		registered = HOTRELOAD_REGISTER_ECS_INSTALLER_AUTO(host, "Default", sys_AmbientMotes, 1015, &HRGen_sys_AmbientMotes::InstallFeature);
+	}
+
+	HOTRELOAD_REGISTER_REBUILD_COMMAND_AUTO(host, sys_AmbientMotes, &HRGen_sys_AmbientMotes::Cmd_Rebuild);
+
+	if (host.Log)
+	{
+		const std::string message = registered
+			? HotReload::MakePrefixedLabel("Registered HotReload ECS system: ", HRGen_sys_AmbientMotes::kTypeKey)
+			: HotReload::MakePrefixedLabel("RegisterEcsInstaller unavailable or failed: ", HRGen_sys_AmbientMotes::kTypeKey);
+		host.Log(message.c_str());
+	}
+	(void)scene;
+}

@@ -1,0 +1,25 @@
+{
+  "assetMeta": {
+    "caches": {
+      "dds-srgb": {
+        "cacheBytes": 87528,
+        "cacheWriteStamp": 134402250786321590,
+        "path": "AssetCache/TextureCache/2d0030641ace82b80f9065597e7bef3f_srgb.dds",
+        "sourceBytes": 4131,
+        "sourceWriteStamp": 134395245919309508,
+        "validationDependencies": [],
+        "validationToken": "f125b2c8d194b6e6",
+        "version": 2
+      }
+    },
+    "dependencies": [],
+    "format": "Project1 Asset Meta",
+    "guid": "2d0030641ace82b80f9065597e7bef3f",
+    "source": "Asset/Texture/MyGame/Effect/Vfx2/Glint.png",
+    "sourceBytes": 4131,
+    "sourceExists": true,
+    "sourceWriteStamp": 134395245919309508,
+    "type": "texture",
+    "version": 1
+  }
+}
